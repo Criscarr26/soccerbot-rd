@@ -9,6 +9,20 @@
 
 ---
 
+## Contenido del repositorio
+
+| Recurso | Qué es |
+|---|---|
+| [`simulador/index.html`](simulador/index.html) | **Simulador del sistema de control.** Se abre con doble clic en cualquier navegador, sin instalar nada. Ejecuta los algoritmos descritos en la sección 5 de este documento. |
+| [`informe/Reporte5_SoccerBot-RD_Proyecto_Completo.html`](informe/Reporte5_SoccerBot-RD_Proyecto_Completo.html) | **Informe completo del proyecto.** Consolida los cinco reportes de la asignatura. Se imprime a PDF desde el navegador. |
+| `README.md` | Documento de diseño resumido (este archivo). |
+
+El simulador implementa el centroide ponderado del anillo infrarrojo, el filtro complementario de rumbo, el PID con anti-windup, la ley de aproximación curva, la máquina de estados de estrategia y la asignación de rol por proximidad. Incluye un equipo rival con aproximación directa que sirve de línea base, y un árbitro automático que aplica la regla de falta de progreso.
+
+Controles: alternar entre aproximación curva y directa, visualizar el anillo IR, seguir al atacante, acelerar hasta 4x y reiniciar el partido. Las métricas se acumulan en vivo.
+
+---
+
 ## 1. Problema
 
 La barrera dominante de la robótica lúdica no es técnica sino económica. Un robot de la categoría Soccer de RoboCupJunior con especificación competitiva —tracción omnidireccional, pateador de solenoide, anillo IR, brújula digital— cuesta entre **US$400 y US$800** por unidad, y un equipo requiere al menos dos. Para la mayoría de los centros educativos públicos de República Dominicana ese monto es prohibitivo.
@@ -208,17 +222,25 @@ void task_motion(void *arg) {
 
 > El nodo GPS merece aclaración metodológica. Webots permite acceder a la posición exacta del robot, información que el hardware real no posee. Incluirla en el controlador de competencia produciría una estrategia que funciona en simulación y falla por completo en el robot físico. Imponerse en simulación las mismas limitaciones de observabilidad del hardware es la condición necesaria para que el gemelo digital tenga valor predictivo.
 
-### Protocolo de validación
+### Protocolo de validación y resultados
 
-| Métrica | Criterio de aceptación |
-|---|---|
-| Tiempo de captura (30 repeticiones) | Inferior a la línea base de SoccerSim |
-| Error lateral RMS en aproximación | < 8 cm |
-| Tasa de autogol | < 5 % |
-| Diferencia de goles en 10 partidos | Positiva |
-| Pérdidas de plazo de `task_motion` | Cero en 10 min continuos |
+> **Entorno de las medidas.** Las cifras siguientes proceden del simulador incluido en [`simulador/`](simulador/index.html), que ejecuta la misma pila de control, el mismo modelo de anillo con ruido y la misma cinemática diferencial, con integración a paso fijo de 10 ms. No proceden de Webots ni de hardware. Portar el controlador ya sintonizado al PROTO de Webots queda como trabajo futuro.
 
-El barrido de parámetros se ejecuta headless en Docker. Ese es el retorno concreto del gemelo digital: sintonizar un PID sobre hardware exige repetición física, desgaste de motores y descarga de batería; en simulación el mismo barrido se completa en minutos.
+**20 partidos de 20 minutos por configuración**, semillas fijas y reproducibles, 415 saques con posición inicial aleatoria, 10 209 contactos con el balón y 2 399 597 ciclos de control.
+
+| Métrica | Criterio | SoccerBot RD | Línea base | Sin curva |
+|---|---|---|---|---|
+| Tiempo de captura | Inferior a la línea base | **2.92 s ± 0.84** | 3.81 s | 4.09 s |
+| Error lateral RMS en el golpeo | < 8 cm | **9.96 cm** ❌ | 10.68 cm | 10.92 cm |
+| Tasa de autogol | < 5 % | **2.40 %** | 8.47 % | 13.16 % |
+| Goles por partido | Diferencia positiva | **17.10** | 3.05 | 3.70 |
+| Pérdidas de plazo del lazo | Cero en 10 min | **0** en 2 399 597 ciclos | | |
+
+La columna **Sin curva** es una ablación controlada: el mismo robot con la aproximación curva desactivada y todo lo demás fijo. Es la única comparación del conjunto que admite lectura causal directa, y muestra que la ley de la sección *Aproximación curva* reduce la tasa de autogol de **13.16 % a 2.40 %**, a menos de la quinta parte.
+
+**Cuatro de los cinco criterios se cumplen. El error lateral no**, y no se reajustó el umbral para que encajara. El análisis del incumplimiento identificó la causa: el modelo de contacto permite empujar el balón desde cualquier punto del perímetro circular y no restringe el golpeo a la placa cóncava frontal, que abarca unos ±30 grados. El criterio de 8 cm presupone implícitamente ese golpeo frontal. Queda registrado como L8.
+
+El barrido de parámetros se ejecuta de forma automatizada sobre la rejilla de configuraciones. Ese es el retorno concreto del gemelo digital: sintonizar un PID sobre hardware exige repetición física, desgaste de motores y descarga de batería; en simulación el mismo barrido se completa en minutos. El barrido fijó γ en 1.45 y mostró que ninguna combinación lleva el error lateral por debajo de 9 cm, primera evidencia de que el límite no era de sintonización.
 
 ---
 
@@ -247,6 +269,7 @@ El anillo IR se desplaza 22.5° respecto a los ejes cardinales para no competir 
 | L5 | El modelo recibe velocidad directa, sin dinámica de motor | Medio | Añadir constante de tiempo de primer orden al PROTO |
 | L6 | Sin cámara: no hay identificación visual de portería | Bajo | Se infiere del rumbo absoluto |
 | L7 | Autonomía de 70 min | Bajo | Suficiente para dos partidos |
+| L8 | El modelo de contacto permite empujar desde cualquier punto del perímetro, no solo desde la placa frontal | Medio | Causa directa del incumplimiento del criterio de error lateral. Se corrige restringiendo el impulso al arco frontal de ±30° |
 
 **L4 y L5 constituyen la brecha sim-to-real.** Conviene enunciarla sin ambigüedad: *un modelo útil no es un modelo fiel, es un modelo cuyas simplificaciones son conocidas y acotadas.* El gemelo digital sirve para desarrollar y comparar estrategias, no para predecir con exactitud el comportamiento físico.
 
@@ -256,20 +279,18 @@ El anillo IR se desplaza 22.5° respecto a los ejes cardinales para no competir 
 
 ```
 soccerbot-rd/
-├── README.md            ← este documento
-├── figs/                diagramas generados
-└── src/
-    ├── make_figs.py     genera los 5 diagramas (matplotlib)
-    └── make_pdf.py      genera el PDF (ReportLab)
+├── README.md                 ← este documento
+├── simulador/
+│   └── index.html            simulador del sistema de control
+└── informe/
+    └── Reporte5_...html      informe completo del proyecto
 ```
 
-Reproducir:
+**Ejecutar el simulador:** descargar `simulador/index.html` y abrirlo con doble clic. No requiere servidor, dependencias ni conexión.
 
-```bash
-pip install matplotlib reportlab pillow
-python src/make_figs.py
-python src/make_pdf.py
-```
+**Leer el informe:** abrir `informe/Reporte5_SoccerBot-RD_Proyecto_Completo.html` en el navegador. Para obtenerlo en PDF, `Ctrl + P` y guardar como PDF.
+
+Los parámetros de control del simulador (`KP`, `KI`, `KD`, `GAMMA`, `D0`, `D_NEAR`, `ALIGN_TOL`) están declarados como variables y pueden modificarse desde la consola del navegador para repetir el barrido sin editar el archivo.
 
 ---
 

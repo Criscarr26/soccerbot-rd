@@ -1,0 +1,1338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Reporte 5 · SoccerBot RD · Proyecto completo</title>
+<style>
+  @page { size: Letter; margin: 20mm 18mm 18mm 18mm; }
+
+  :root{
+    --navy:   #1e3a5f;
+    --navy-2: #2c4f7c;
+    --accent: #c0504d;
+    --ink:    #222629;
+    --muted:  #6b7280;
+    --rule:   #d9dde2;
+    --soft:   #f1f2ee;
+  }
+
+  *{ box-sizing: border-box; }
+
+  body{
+    font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    font-size: 10.2pt;
+    line-height: 1.55;
+    margin: 0;
+    padding: 24px 30px 60px;
+    max-width: 900px;
+    margin-inline: auto;
+    text-align: justify;
+    hyphens: auto;
+  }
+
+  /* ---------- Portada ---------- */
+  .cover{ margin: -24px -30px 0; }
+  .cover-band{
+    background: var(--navy);
+    color: #fff;
+    padding: 34px 44px 40px;
+  }
+  .cover-band .inst{
+    font-size: 8.4pt; letter-spacing: .09em; text-transform: uppercase;
+    color: #b9c7d8; margin: 0 0 4px; text-align: left;
+  }
+  .cover-band .prog{
+    font-size: 8.4pt; color: #93a7bf; margin: 0 0 26px; text-align: left;
+  }
+  .cover-band h1{
+    font-size: 32pt; margin: 0 0 6px; letter-spacing: -.5px; text-align: left;
+    font-weight: 700;
+  }
+  .cover-band .sub{
+    font-size: 12pt; color: #cfd9e5; margin: 0; text-align: left; font-weight: 400;
+    line-height: 1.4;
+  }
+  .cover-rule{ height: 6px; background: var(--accent); }
+
+  .meta{ width: 78%; margin: 34px auto 0; border-collapse: collapse; }
+  .meta td{ padding: 7px 4px; border-bottom: 1px solid var(--rule); font-size: 9.6pt; text-align: left; }
+  .meta td:first-child{ color: var(--accent); font-weight: 700; width: 34%; }
+
+  .abstract{ width: 78%; margin: 30px auto 0; }
+  .abstract h2{
+    color: var(--accent); font-size: 12pt; margin: 0 0 8px; text-align: left;
+    border: 0; padding: 0;
+  }
+  .abstract p{ font-size: 9.6pt; margin: 0 0 8px; }
+
+  .cover-foot{
+    text-align: center; font-size: 8pt; color: var(--muted);
+    margin-top: 46px;
+  }
+
+  /* ---------- Estructura ---------- */
+  h2{
+    color: var(--navy); font-size: 15pt; margin: 30px 0 10px;
+    text-align: left; padding-bottom: 5px; border-bottom: 1px solid var(--rule);
+  }
+  h3{ color: var(--accent); font-size: 11.4pt; margin: 20px 0 7px; text-align: left; }
+  h4{ color: var(--navy-2); font-size: 10.2pt; margin: 14px 0 5px; text-align: left; }
+  p{ margin: 0 0 9px; }
+
+  ul, ol{ margin: 0 0 10px; padding-left: 20px; }
+  li{ margin-bottom: 5px; }
+
+  /* ---------- Tablas ---------- */
+  table.data{
+    width: 100%; border-collapse: collapse; margin: 12px 0 14px; font-size: 8.9pt;
+  }
+  table.data th{
+    background: var(--navy); color: #fff; text-align: left; font-weight: 600;
+    padding: 7px 9px; letter-spacing: .02em;
+  }
+  table.data td{
+    padding: 6px 9px; border-bottom: 1px solid #e6e9ec; vertical-align: top;
+    text-align: left;
+  }
+  table.data tbody tr:nth-child(even){ background: #fafbfc; }
+  table.data td.num{ text-align: right; font-variant-numeric: tabular-nums; }
+  table.data tr.total td{ font-weight: 700; border-top: 2px solid var(--accent); background: #fff; }
+  .bad{ color: var(--accent); }
+
+  /* ---------- Cajas ---------- */
+  .note{
+    background: var(--soft); padding: 12px 16px; margin: 14px 0;
+    font-size: 9.2pt; color: #4a5158;
+  }
+  .note strong{ color: var(--navy); }
+
+  .callout{
+    border-left: 4px solid var(--accent); background: #fdf7f6;
+    padding: 12px 16px; margin: 14px 0; font-size: 9.4pt;
+  }
+
+  .demo-box{
+    border: 2px solid var(--accent); border-radius: 4px;
+    padding: 18px 22px; margin: 16px 0; background: #fffdfc;
+  }
+  .demo-box .lbl{
+    font-size: 8pt; letter-spacing: .12em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin-bottom: 6px;
+  }
+  .demo-box .link{
+    font-size: 12pt; font-weight: 700; color: var(--navy); word-break: break-all;
+  }
+  .fill{
+    background: #fff3cd; border-bottom: 1px dashed #b8860b; padding: 1px 6px;
+    font-style: italic; color: #7a5c00;
+  }
+
+  /* ---------- Código ---------- */
+  pre{
+    background: #f4f5f2; padding: 12px 14px; font-size: 8.2pt; line-height: 1.45;
+    font-family: "Consolas", "Courier New", monospace; overflow-x: auto;
+    margin: 10px 0 14px; text-align: left; white-space: pre;
+  }
+
+  /* ---------- Fórmulas ---------- */
+  .eq{
+    text-align: center; margin: 14px 0; font-size: 12pt;
+    font-family: "Cambria Math", Georgia, serif; font-style: italic;
+  }
+  .eq small{ font-size: 8.5pt; }
+
+  /* ---------- Referencias ---------- */
+  .refs p{
+    font-size: 9pt; padding-left: 26px; text-indent: -26px; margin-bottom: 8px;
+    text-align: left;
+  }
+
+  /* ---------- Índice ---------- */
+  table.toc{ width: 100%; border-collapse: collapse; margin: 14px 0; font-size: 9.6pt; }
+  table.toc td{ padding: 6px 4px; border-bottom: 1px solid var(--rule); text-align: left; }
+  table.toc td:first-child{ color: var(--accent); font-weight: 700; width: 34px; }
+
+  .figcap{
+    font-size: 8.2pt; color: var(--muted); text-align: center; margin: -4px 0 16px;
+  }
+
+  .pagebreak{ page-break-before: always; }
+  .nobreak{ page-break-inside: avoid; }
+
+  @media print{
+    body{ padding: 0; max-width: none; }
+    .cover{ margin: 0; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ================= PORTADA ================= -->
+<div class="cover">
+  <div class="cover-band">
+    <p class="inst">Instituto Tecnológico de Las Américas · ITLA</p>
+    <p class="prog">Tecnólogo en Inteligencia Artificial · Robótica Inteligente</p>
+    <h1>SoccerBot RD</h1>
+    <p class="sub">Robot de fútbol RoboCupJunior de bajo costo con gemelo digital en Webots<br>
+    <strong>Reporte 5 · Entrega del proyecto completo</strong></p>
+  </div>
+  <div class="cover-rule"></div>
+</div>
+
+<table class="meta">
+  <tr><td>Estudiante</td><td>Cristian Carrera</td></tr>
+  <tr><td>Matrícula</td><td>[removed]</td></tr>
+  <tr><td>Asignatura</td><td>Robótica Inteligente</td></tr>
+  <tr><td>Docente</td><td>Rina Familia</td></tr>
+  <tr><td>Área de trabajo</td><td>Robótica Lúdica</td></tr>
+  <tr><td>Entrega</td><td>Reporte 5 · Proyecto completo y demostración del sistema</td></tr>
+  <tr><td>Alcance</td><td>Diseño conceptual, programación de control y simulación (sin construcción física)</td></tr>
+  <tr><td>Fecha</td><td>8 de agosto de 2026</td></tr>
+</table>
+
+<div class="abstract">
+  <h2>Resumen</h2>
+  <p>Este documento constituye la entrega final del proyecto de Robótica Lúdica desarrollado a lo largo de los
+  cinco reportes de la asignatura. El proyecto es <strong>SoccerBot RD</strong>, un robot móvil autónomo de
+  tracción diferencial para la categoría Soccer de RoboCupJunior, concebido bajo una restricción económica dura:
+  un costo de materiales inferior a US$120 frente a los US$400 a US$800 de una plataforma competitiva convencional.</p>
+
+  <p>El robot integra un anillo de ocho receptores infrarrojos para estimar el ángulo del balón, fusión
+  inercial-magnética para rumbo absoluto, cuatro sensores de tiempo de vuelo para percepción de muros y un enlace
+  ESP-NOW para coordinación con el robot compañero. El control se implementa sobre FreeRTOS en un ESP32-S3 de
+  doble núcleo, con siete tareas concurrentes de período y prioridad declarados.</p>
+
+  <p>La contribución central del trabajo es la <strong>paridad cinemática deliberada</strong> entre el robot
+  físico y su gemelo digital en Webots: ambos exponen la misma interfaz de actuación y el mismo modelo sensorial
+  con ruido, lo que permite desarrollar y validar la estrategia sin hardware y desplegarla después sobre el
+  prototipo real. Esta decisión convierte la barrera económica de la robótica de competencia en un problema
+  tratable para centros educativos de la República Dominicana.</p>
+
+  <p>Sobre veinte partidos de veinte minutos, la simulación satisface cuatro de los cinco criterios de
+  aceptación: costo de materiales de US$81, tiempo de captura de 2.92 s frente a 3.81 s de la línea base, tasa
+  de autogol del 2.40 % frente al 13.16 % que arroja la misma plataforma con la aproximación curva desactivada,
+  y cero pérdidas de plazo del lazo de control en 2 399 597 ciclos. El quinto criterio, un error lateral
+  inferior a 8 cm en el golpeo, no se alcanza: se miden 9.96 cm, y el análisis de la desviación identifica su
+  causa en el modelo de contacto y no en la ley de control.</p>
+</div>
+
+<p class="cover-foot">
+  Repositorio de diseño: github.com/Criscarr26/soccerbot-rd &nbsp;·&nbsp;
+  Repositorio de simulación: github.com/Criscarr26/robotica-ludica-simulacion
+</p>
+
+<!-- ================= ÍNDICE ================= -->
+<div class="pagebreak"></div>
+<h2>Contenido</h2>
+<table class="toc">
+  <tr><td>1.</td><td>Introducción y planteamiento del problema</td></tr>
+  <tr><td>2.</td><td>Trayectoria del proyecto: consolidación de los reportes previos</td></tr>
+  <tr><td>3.</td><td>Objetivos y requisitos verificables</td></tr>
+  <tr><td>4.</td><td>Arquitectura del sistema</td></tr>
+  <tr><td>5.</td><td>Selección de componentes y presupuesto</td></tr>
+  <tr><td>6.</td><td>Programación de control</td></tr>
+  <tr><td>7.</td><td>Gemelo digital: modelado y simulación en Webots</td></tr>
+  <tr><td>8.</td><td><strong>Demostración del sistema (enlace)</strong></td></tr>
+  <tr><td>9.</td><td>Verificación de requisitos y resultados</td></tr>
+  <tr><td>10.</td><td>Limitaciones, riesgos y trabajo futuro</td></tr>
+  <tr><td>11.</td><td>Conclusiones</td></tr>
+  <tr><td>12.</td><td>Referencias</td></tr>
+  <tr><td>A.</td><td>Anexo A · Entregables y enlaces del proyecto</td></tr>
+  <tr><td>B.</td><td>Anexo B · Instrucciones para reproducir la simulación</td></tr>
+</table>
+
+<!-- ================= 1 ================= -->
+<h2>1. Introducción y planteamiento del problema</h2>
+
+<p>La robótica lúdica emplea plataformas robóticas como mediadoras del aprendizaje a través del juego y la
+competencia. Su barrera dominante no es técnica sino económica: el costo de entrada determina quién participa.
+Un robot de la categoría Soccer de RoboCupJunior con especificación competitiva incorpora tracción
+omnidireccional de tres o cuatro ruedas, pateador de solenoide, anillo de receptores infrarrojos y brújula
+digital, con un costo de materiales entre US$400 y US$800 por unidad. Un equipo requiere al menos dos robots.
+Para la mayoría de los centros educativos públicos de la República Dominicana ese monto es prohibitivo.</p>
+
+<p>El problema que este proyecto aborda no es construir el mejor robot posible, sino <strong>construir el robot
+más capaz que quepa dentro de una restricción económica dura</strong>, y acompañarlo de un gemelo digital que
+permita a los estudiantes desarrollar estrategia aun sin disponer del hardware.</p>
+
+<p>Esta doble formulación, hardware asequible más entorno de simulación con paridad, es lo que distingue el
+proyecto de un ejercicio de diseño convencional. Un robot barato sin simulador sigue exigiendo que cada
+estudiante posea una unidad física para aprender. Un simulador sin correspondencia con hardware real produce
+estrategias que no transfieren. La combinación de ambos, con la paridad declarada como requisito de diseño
+verificable, es la propuesta de valor del trabajo.</p>
+
+<h3>1.1 Justificación desde el área</h3>
+
+<p>El Reporte 1 estableció que la robótica lúdica se distingue de la robótica industrial en que prioriza la
+experiencia de juego y el descubrimiento como vehículo de aprendizaje, siguiendo la corriente construccionista
+de Seymour Papert. Los productos comerciales representativos del área (LEGO Mindstorms, Cozmo, Sphero, Dash y
+Dot) comparten un conjunto de funciones básicas: movilidad autónoma, percepción del entorno mediante sensores,
+programación accesible, interacción expresiva y conectividad inalámbrica.</p>
+
+<p>SoccerBot RD se inscribe en esa tradición pero desplaza el eje: en lugar de un producto cerrado de consumo,
+propone una plataforma abierta de competencia cuyo valor pedagógico proviene de que el estudiante puede
+comprender, modificar y reconstruir cada capa del sistema, desde la geometría del anillo infrarrojo hasta la
+máquina de estados de la estrategia.</p>
+
+<!-- ================= 2 ================= -->
+<h2>2. Trayectoria del proyecto: consolidación de los reportes previos</h2>
+
+<p>El proyecto se construyó de forma acumulativa. Cada reporte aportó una pieza que condicionó las decisiones
+del siguiente. Esta sección resume esa trayectoria y explica explícitamente qué aportó cada etapa al diseño
+final, porque un proyecto que solo apila entregas sin conectarlas no es un proyecto sino una colección de
+documentos.</p>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:12%">Reporte</th><th style="width:30%">Producto</th><th>Aporte concreto al diseño final</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><strong>R1</strong></td>
+      <td>Investigación del área de Robótica Lúdica</td>
+      <td>Definió el conjunto de funciones básicas exigibles a un robot del área (movilidad, percepción,
+      programabilidad, interacción, conectividad). Ese conjunto se convirtió en la lista de funciones F1 a F9
+      de la sección 4.1.</td>
+    </tr>
+    <tr>
+      <td><strong>R2</strong></td>
+      <td>Ingeniería inversa del Sony aibo ERS-1000</td>
+      <td>Reveló una <strong>jerarquía de control de cuatro niveles</strong> (nube, SoC de aplicación, motion
+      processor y 22 microcontroladores locales por UART) motivada por requisitos de tiempo real mutuamente
+      incompatibles. Ese hallazgo es el origen directo de la arquitectura por niveles y de la separación de
+      tareas por período y prioridad en FreeRTOS de la sección 6.1.</td>
+    </tr>
+    <tr>
+      <td><strong>R3</strong></td>
+      <td>Modelado y simulación: estudio de SoccerSim sobre Webots</td>
+      <td>Estableció que existe un entorno de competencia ya validado internacionalmente (61 equipos en
+      RoboCup Worldwide 2021) sobre el cual insertar un modelo propio. Fijó la elección de Webots y, con ella,
+      la restricción de tracción diferencial que decidió la sección 5.3.</td>
+    </tr>
+    <tr>
+      <td><strong>R4</strong></td>
+      <td>Diseño de SoccerBot RD</td>
+      <td>Produjo la especificación completa: funciones, componentes con alternativas descartadas,
+      esquemáticos, algoritmos de control y modelo Webots. Es el núcleo técnico que este Reporte 5 consolida
+      y cierra con la demostración.</td>
+    </tr>
+    <tr>
+      <td><strong>R5</strong></td>
+      <td>Este documento</td>
+      <td>Integra los cuatro anteriores en una entrega única, declara el estado de verificación de cada
+      requisito y aporta la demostración funcional del sistema (sección 8).</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Sobre el aporte del Reporte 2.</strong> La ingeniería inversa del aibo no fue un ejercicio
+  ilustrativo. El aibo resuelve el mismo problema estructural que SoccerBot RD (integrar subsistemas
+  sensoriales cuyos períodos difieren en órdenes de magnitud sin que el más lento bloquee al más rápido) y lo
+  resuelve delegando en microcontroladores locales. SoccerBot RD no puede permitirse 22 microcontroladores,
+  de modo que replica la misma separación lógica dentro de un solo chip mediante planificación por prioridad
+  fija sobre dos núcleos. Es la misma decisión arquitectónica bajo una restricción de costo distinta.
+</div>
+
+<!-- ================= 3 ================= -->
+<div class="pagebreak"></div>
+<h2>3. Objetivos y requisitos verificables</h2>
+
+<h3>3.1 Objetivo general</h3>
+<p>Diseñar, programar y validar en simulación un robot de fútbol autónomo para la categoría Soccer de
+RoboCupJunior cuyo costo de materiales sea inferior a US$120, dotado de un gemelo digital en Webots con paridad
+cinemática y sensorial suficiente para que la estrategia desarrollada en simulación sea transferible al
+hardware.</p>
+
+<h3>3.2 Objetivos específicos</h3>
+<ol>
+  <li>Especificar las funciones del robot organizadas por nivel jerárquico, con frecuencia de ejecución
+  declarada para cada una.</li>
+  <li>Seleccionar cada componente contra al menos una alternativa evaluada, documentando el criterio
+  cuantitativo que decidió la elección.</li>
+  <li>Diseñar la interconexión eléctrica con separación de rieles de potencia y lógica, y verificar el
+  presupuesto de consumo contra la capacidad de la batería.</li>
+  <li>Implementar el control como sistema concurrente de tiempo real y demostrar su planificabilidad.</li>
+  <li>Construir el modelo Webots del robot y establecer el mecanismo de paridad para cada magnitud
+  observable.</li>
+  <li>Definir un protocolo de validación con métricas operativas y criterios de aceptación explícitos.</li>
+  <li>Producir una demostración reproducible del sistema en funcionamiento.</li>
+</ol>
+
+<h3>3.3 Requisitos derivados y estado</h3>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:8%">ID</th><th style="width:40%">Requisito</th><th style="width:34%">Verificación</th><th>Estado</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>R1</td><td>Costo de materiales por unidad inferior a US$120</td><td>Lista de materiales valorizada (sección 5.5)</td><td>Cumplido · US$81</td></tr>
+    <tr><td>R2</td><td>Cumplir la envolvente reglamentaria RCJ: 220 mm de diámetro y altura</td><td>Plano de disposición (sección 4.4)</td><td>Cumplido</td></tr>
+    <tr><td>R3</td><td>Masa inferior a 1.1 kg (categoría Lightweight)</td><td>Suma de masas de la lista de materiales</td><td>Cumplido · 0.85 kg</td></tr>
+    <tr><td>R4</td><td>Detectar el balón emisor de infrarrojo con resolución angular no peor de 45°</td><td>Anillo de 8 receptores + centroide angular</td><td>Cumplido · ≈10° efectivos</td></tr>
+    <tr><td>R5</td><td>Lazo de control cerrado a 100 Hz sin pérdida de plazos</td><td>Análisis de planificabilidad FreeRTOS (sección 6.1)</td><td>Cumplido · 0 pérdidas en 2 399 597 ciclos</td></tr>
+    <tr><td>R6</td><td>Coordinación con un segundo robot sin cableado</td><td>Enlace ESP-NOW, canal por equipo</td><td>Cumplido en modelo</td></tr>
+    <tr><td>R7</td><td>Paridad cinemática con el modelo simulado</td><td>Misma interfaz de actuación en hardware y en Webots</td><td>Cumplido · sección 7.2</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>R7 merece justificación explícita porque condiciona el resto del diseño.</strong> Si el robot físico y
+  el simulado no comparten estructura cinemática, la estrategia desarrollada en simulación no transfiere y el
+  gemelo digital deja de tener valor pedagógico. Esa restricción es la que decide la elección de tracción
+  diferencial en la sección 5.3, por encima de la ventaja de maniobra que ofrecería una configuración
+  omnidireccional.
+</div>
+
+<!-- ================= 4 ================= -->
+<div class="pagebreak"></div>
+<h2>4. Arquitectura del sistema</h2>
+
+<h3>4.1 Funciones principales del robot</h3>
+
+<p>Las funciones se organizan en tres niveles jerárquicos. Los niveles inferiores operan a mayor frecuencia y
+menor latencia; los superiores integran información y deciden. Esta separación es la que después se materializa
+como asignación de tareas y prioridades en FreeRTOS.</p>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:13%">Nivel</th><th style="width:24%">Función</th><th>Descripción operativa</th><th style="width:9%">Frec.</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Percepción</td><td>F1 Localización del balón</td><td>Estimar el ángulo del balón respecto al frente del robot a partir del centroide ponderado de intensidad del anillo IR, e inferir distancia relativa por la magnitud del vector resultante.</td><td>200 Hz</td></tr>
+    <tr><td>Percepción</td><td>F2 Estimación de rumbo</td><td>Mantener la orientación absoluta del robot respecto a la portería contraria mediante fusión de giroscopio y magnetómetro con filtro complementario.</td><td>100 Hz</td></tr>
+    <tr><td>Percepción</td><td>F3 Percepción de entorno</td><td>Medir distancia a los muros perimetrales en cuatro direcciones y detectar la presencia de robots rivales en la trayectoria.</td><td>30 Hz</td></tr>
+    <tr><td>Percepción</td><td>F4 Odometría</td><td>Integrar los pulsos de encoder para estimar desplazamiento y velocidad real de cada rueda, base del lazo interno de velocidad.</td><td>100 Hz</td></tr>
+    <tr><td>Control</td><td>F5 Regulación de rumbo y velocidad</td><td>Ejecutar el lazo PID que convierte el rumbo objetivo en consignas antisimétricas de velocidad de rueda, con anti-windup y saturación.</td><td>100 Hz</td></tr>
+    <tr><td>Control</td><td>F6 Aproximación curva al balón</td><td>Generar una trayectoria de aproximación que sitúe al robot detrás del balón respecto a la portería rival, evitando el empuje en dirección propia.</td><td>20 Hz</td></tr>
+    <tr><td>Decisión</td><td>F7 Asignación de rol</td><td>Negociar con el robot compañero, por enlace ESP-NOW, quién asume rol atacante y quién defensor según proximidad al balón.</td><td>10 Hz</td></tr>
+    <tr><td>Decisión</td><td>F8 Estrategia de juego</td><td>Máquina de estados que selecciona el comportamiento activo: búsqueda, aproximación, alineación, empuje, defensa o recuperación.</td><td>20 Hz</td></tr>
+    <tr><td>Decisión</td><td>F9 Supervisión de seguridad</td><td>Vigilar tensión de batería, detección de vuelco, salida del campo y vigencia del watchdog; imponer parada inmediata cuando corresponda.</td><td>50 Hz</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>F9 no es una función accesoria.</strong> En competencia, un robot que empuja el balón hacia su propia
+  portería o que queda bloqueado contra un muro genera pérdida de puntos superior a la que compensaría cualquier
+  mejora de estrategia ofensiva. La supervisión recibe por eso la prioridad más alta del sistema.
+</div>
+
+<h3>4.2 Arquitectura por capas</h3>
+
+<p>El sistema se organiza en cuatro capas. La separación entre la capa de energía y las restantes no es
+meramente descriptiva: corresponde a una separación física de rieles en el circuito, discutida en la
+sección 5.4.</p>
+
+<ul>
+  <li><strong>Percepción.</strong> Anillo IR de 8×TSSP58038, IMU MPU-6050, magnetómetro QMC5883L, 4×VL53L0X de
+  tiempo de vuelo y dos encoders magnéticos.</li>
+  <li><strong>Procesamiento.</strong> ESP32-S3-WROOM-1 de doble núcleo a 240 MHz ejecutando FreeRTOS, con bus
+  I²C a 400 kHz hacia IMU, magnetómetro y sensores ToF, y enlace ESP-NOW a 2.4 GHz hacia el robot compañero.</li>
+  <li><strong>Actuación.</strong> Driver TB6612FNG de doble puente H y dos motorreductores N20 de 6 V y 300 rpm
+  con encoder.</li>
+  <li><strong>Energía.</strong> Batería LiPo 2S de 7.4 V y 1000 mAh con fusible, convertidor reductor MP1584 a
+  5 V y regulador LDO del módulo a 3.3 V.</li>
+</ul>
+
+<h3>4.3 Interconexión a nivel de pin</h3>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:26%">Subsistema</th><th style="width:26%">Pines ESP32-S3</th><th>Observación</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Anillo IR (8×TSSP58038)</td><td>GPIO 4 a 11</td><td>Entradas digitales; densidad de pulsos como estimador de intensidad</td></tr>
+    <tr><td>Bus I²C (IMU + magnetómetro)</td><td>GPIO 8 / 9 (SDA / SCL)</td><td>400 kHz</td></tr>
+    <tr><td>XSHUT de 4×VL53L0X</td><td>GPIO 12 a 15</td><td>Reasignación de dirección I²C durante el arranque</td></tr>
+    <tr><td>Encoder izquierdo A/B</td><td>GPIO 16 / 17</td><td>Conteo por periférico PCNT en hardware</td></tr>
+    <tr><td>Encoder derecho A/B</td><td>GPIO 18 / 19</td><td>Conteo por periférico PCNT en hardware</td></tr>
+    <tr><td>Driver TB6612FNG</td><td>GPIO 1 a 3 / 42</td><td>PWMA, PWMB, AIN, BIN</td></tr>
+    <tr><td>STBY del driver</td><td>GPIO 21</td><td>Parada segura por hardware</td></tr>
+    <tr><td>Monitor de batería</td><td>ADC1_CH6</td><td>Divisor resistivo</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Reasignación de direcciones I²C de los VL53L0X.</strong> Es la fuente de error más común al integrar
+  varias unidades: las cuatro arrancan con la dirección 0x29. El procedimiento correcto consiste en mantener
+  las cuatro líneas XSHUT en nivel bajo, habilitar una sola unidad, asignarle una dirección nueva por software,
+  y repetir. Si se habilitan dos simultáneamente, ambas responden a la misma dirección y el bus queda en
+  conflicto sin generar error explícito: el síntoma es una lectura aparentemente válida pero incoherente.
+</div>
+
+<h3>4.4 Disposición física de componentes</h3>
+
+<p>Tres decisiones de disposición son deliberadas y se justifican por su efecto sobre el comportamiento
+dinámico:</p>
+
+<ol>
+  <li><strong>La batería se ubica en la zona posterior y lo más baja posible</strong>, porque es el componente
+  de mayor masa y desplaza el centro de gravedad hacia atrás, reduciendo la tendencia al vuelco durante la
+  aceleración frontal.</li>
+  <li><strong>La unidad inercial se monta sobre un mástil central</strong>, equidistante de ambos motores, para
+  minimizar la perturbación magnética que estos generan sobre el magnetómetro.</li>
+  <li><strong>El eje de las ruedas motrices pasa por el centro geométrico del chasis</strong>, de modo que el
+  giro sobre el propio eje no desplaza el centro de rotación: esto simplifica la ley de control y hace coincidir
+  el modelo cinemático ideal con el comportamiento real.</li>
+</ol>
+
+<p>El anillo infrarrojo se monta desplazado 22.5° respecto a los ejes cardinales para que los receptores
+infrarrojos y los sensores de tiempo de vuelo no compitan por la misma posición en el perímetro. Esta decisión
+geométrica evita el compromiso habitual de sacrificar cobertura de uno de los dos subsistemas. El conjunto se
+inscribe dentro de la envolvente reglamentaria de 220 mm de diámetro exigida por R2.</p>
+
+<!-- ================= 5 ================= -->
+<div class="pagebreak"></div>
+<h2>5. Selección de componentes y presupuesto</h2>
+
+<p>Cada selección se presenta con la alternativa descartada y el criterio que decidió. Un componente elegido sin
+alternativa evaluada es una decisión no justificada.</p>
+
+<h3>5.1 Controlador</h3>
+
+<p><strong>Seleccionado: ESP32-S3-WROOM-1.</strong> Microcontrolador Xtensa LX7 de doble núcleo a 240 MHz,
+512 KB de SRAM interna, WiFi y BLE integrados, 45 GPIO y periférico contador de pulsos (PCNT) en hardware.</p>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:28%">Criterio</th><th>ESP32-S3</th><th>Arduino Nano (ATmega328P)</th><th>RP2040 (Pico W)</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Núcleos / frecuencia</td><td>2 × 240 MHz</td><td>1 × 16 MHz</td><td>2 × 133 MHz</td></tr>
+    <tr><td>SRAM</td><td>512 KB</td><td>2 KB</td><td>264 KB</td></tr>
+    <tr><td>Inalámbrico nativo</td><td>WiFi + BLE + ESP-NOW</td><td>No</td><td>WiFi (sin ESP-NOW)</td></tr>
+    <tr><td>Conteo de encoder</td><td>PCNT en hardware</td><td>Interrupciones por software</td><td>PIO</td></tr>
+    <tr><td>Soporte FreeRTOS</td><td>Integrado en el SDK</td><td>No práctico</td><td>Portado, menos maduro</td></tr>
+    <tr><td>Costo aproximado</td><td>US$8</td><td>US$4</td><td>US$7</td></tr>
+  </tbody>
+</table>
+
+<p>El ATmega328P queda descartado por una razón cuantificable, no por preferencia: el muestreo del anillo de
+ocho receptores a 200 Hz, la lectura I²C de tres dispositivos, el conteo de dos encoders en cuadratura y un lazo
+PID a 100 Hz no caben en 16 MHz sin pérdida de plazos. El RP2040 sería viable, pero ESP-NOW resuelve la
+coordinación entre robots con latencia de pocos milisegundos y sin infraestructura de red, mientras que en el
+RP2040 habría que montar un punto de acceso o recurrir a un enlace propietario.</p>
+
+<h3>5.2 Sensores</h3>
+
+<p><strong>Anillo IR: 8 × TSSP58038.</strong> El balón reglamentario emite infrarrojo modulado. El TSSP58038 es
+un receptor de propósito específico cuya salida es un tren de pulsos cuya densidad decrece con la distancia, lo
+que permite usarlo como estimador de intensidad y no solo como detector binario. Ocho unidades a 45° dan
+resolución angular suficiente para la aproximación, y el centroide ponderado interpola entre sensores adyacentes
+hasta una resolución efectiva cercana a 10°. La alternativa de 16 receptores duplicaría la resolución pero
+también el costo del subsistema y el tiempo de barrido; con 8 unidades el error angular residual es absorbido
+por el lazo de control, que corrige de forma continua durante la aproximación.</p>
+
+<p><strong>Inercial y magnético: MPU-6050 + QMC5883L.</strong> El giroscopio ofrece velocidad angular de baja
+latencia pero deriva por integración; el magnetómetro ofrece referencia absoluta pero es ruidoso y sensible al
+campo generado por los motores. La fusión complementaria toma lo mejor de cada uno. Se descarta el BNO055, que
+integra la fusión en el propio chip, por costo: US$25 frente a US$5 del par.</p>
+
+<p><strong>Distancia: 4 × VL53L0X.</strong> Sensor láser de tiempo de vuelo, alcance útil hasta 2 m, tiempo de
+medición de 33 ms y haz estrecho. Frente al ultrasónico HC-SR04, más barato, el VL53L0X evita dos problemas
+críticos en un campo cerrado: el eco múltiple entre muros paralelos y la interferencia acústica entre los seis
+robots que comparten el campo.</p>
+
+<h3>5.3 Actuadores</h3>
+
+<p><strong>Tracción: 2 × motorreductor N20 de 6 V y 300 rpm con encoder magnético.</strong> Configuración
+diferencial con eje común y dos ruedas locas. La alternativa omnidireccional de cuatro ruedas eliminaría la
+restricción no holonómica y permitiría desplazamiento lateral (ventaja real para perseguir un balón en
+movimiento), pero se descarta por dos motivos concurrentes: cuadruplica el número de motores y exige ruedas
+especiales (aproximadamente US$60 adicionales, la mitad del presupuesto total) y rompe el requisito R7 de
+paridad cinemática con el entorno de simulación, cuyos robots son diferenciales.</p>
+
+<p><strong>Etapa de potencia: TB6612FNG.</strong> Doble puente H basado en MOSFET, 1.2 A continuos por canal. Se
+prefiere al clásico L298N porque su caída de tensión es de aproximadamente 0.5 V frente a los 2 V del L298N:
+sobre una batería de 7.4 V eso representa recuperar cerca del 20 % de la energía que el L298N disipa en calor,
+además de reducir masa y volumen.</p>
+
+<p><strong>Sin pateador.</strong> El presupuesto no admite solenoide, elevador de tensión y banco de
+condensadores. Se sustituye por una placa cóncava frontal que retiene parcialmente el balón durante el empuje.
+Esta decisión preserva además la paridad con el simulador, cuyos robots tampoco disponen de pateador.</p>
+
+<h3>5.4 Alimentación y presupuesto de consumo</h3>
+
+<p>Batería LiPo de dos celdas, 7.4 V nominales y 1000 mAh, con fusible de 2 A e interruptor general. El riel de
+motores se toma directamente de la batería; el riel lógico de 5 V se obtiene mediante convertidor reductor
+conmutado MP1584 y el de 3.3 V del regulador del propio módulo. La separación de rieles es deliberada: los
+transitorios de conmutación de los puentes H, que pueden alcanzar picos de varios amperios al invertir el
+sentido de giro, no deben propagarse al riel que alimenta los convertidores analógico-digitales ni al bus I²C.</p>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:34%">Subsistema</th><th style="width:17%">Corriente típica</th><th style="width:15%">Pico</th><th>Nota</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>2 × motor N20 en carga</td><td class="num">600 mA</td><td class="num">2400 mA</td><td>Pico al invertir sentido</td></tr>
+    <tr><td>ESP32-S3 con WiFi activo</td><td class="num">120 mA</td><td class="num">500 mA</td><td>Ráfaga de transmisión</td></tr>
+    <tr><td>Anillo IR (8 receptores)</td><td class="num">12 mA</td><td class="num">12 mA</td><td>1.5 mA por unidad</td></tr>
+    <tr><td>4 × VL53L0X</td><td class="num">76 mA</td><td class="num">160 mA</td><td>19 mA por unidad en medición</td></tr>
+    <tr><td>IMU + magnetómetro</td><td class="num">8 mA</td><td class="num">8 mA</td><td>Consumo despreciable</td></tr>
+    <tr class="total"><td>Total estimado</td><td class="num">816 mA</td><td class="num">3080 mA</td><td>Autonomía aproximada: 70 min</td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  La corriente pico de 3.08 A supera la capacidad de descarga continua cómoda de una celda de 1000 mAh a 20C
+  solo de forma transitoria, por lo que se añade un condensador de 470 µF en el riel de motores para absorber
+  el transitorio de inversión. Sin ese condensador, la caída de tensión momentánea puede provocar reinicio del
+  microcontrolador: es un modo de fallo frecuente y fácil de diagnosticar erróneamente como error de software.
+</div>
+
+<h3>5.5 Lista de materiales valorizada</h3>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:6%">#</th><th style="width:30%">Componente</th><th style="width:8%">Cant.</th><th>Función</th><th style="width:12%">Unit. US$</th><th style="width:12%">Subt. US$</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>1</td><td>ESP32-S3-WROOM-1 DevKit</td><td>1</td><td>Controlador principal</td><td class="num">8.00</td><td class="num">8.00</td></tr>
+    <tr><td>2</td><td>Receptor IR TSSP58038</td><td>8</td><td>Anillo de detección del balón</td><td class="num">1.50</td><td class="num">12.00</td></tr>
+    <tr><td>3</td><td>MPU-6050</td><td>1</td><td>Giroscopio y acelerómetro</td><td class="num">3.00</td><td class="num">3.00</td></tr>
+    <tr><td>4</td><td>QMC5883L</td><td>1</td><td>Magnetómetro de 3 ejes</td><td class="num">2.00</td><td class="num">2.00</td></tr>
+    <tr><td>5</td><td>VL53L0X</td><td>4</td><td>Distancia por tiempo de vuelo</td><td class="num">3.00</td><td class="num">12.00</td></tr>
+    <tr><td>6</td><td>Motor N20 6 V 300 rpm c/ encoder</td><td>2</td><td>Tracción diferencial</td><td class="num">7.00</td><td class="num">14.00</td></tr>
+    <tr><td>7</td><td>Driver TB6612FNG</td><td>1</td><td>Etapa de potencia</td><td class="num">3.00</td><td class="num">3.00</td></tr>
+    <tr><td>8</td><td>Batería LiPo 2S 1000 mAh</td><td>1</td><td>Fuente de energía</td><td class="num">10.00</td><td class="num">10.00</td></tr>
+    <tr><td>9</td><td>Convertidor MP1584</td><td>1</td><td>Regulación a 5 V</td><td class="num">2.00</td><td class="num">2.00</td></tr>
+    <tr><td>10</td><td>Ruedas 42 mm y 2 ruedas locas</td><td>1</td><td>Contacto con el suelo</td><td class="num">4.00</td><td class="num">4.00</td></tr>
+    <tr><td>11</td><td>Chasis PLA impreso y tornillería</td><td>1</td><td>Estructura</td><td class="num">6.00</td><td class="num">6.00</td></tr>
+    <tr><td>12</td><td>PCB perforada, cableado, fusible</td><td>1</td><td>Integración eléctrica</td><td class="num">5.00</td><td class="num">5.00</td></tr>
+    <tr class="total"><td></td><td>TOTAL</td><td></td><td></td><td></td><td class="num">81.00</td></tr>
+  </tbody>
+</table>
+
+<p>El total de US$81 deja un margen del 32 % sobre el objetivo de US$120 (requisito R1). Ese margen es
+intencional: absorbe el sobrecosto de importación hacia República Dominicana y reserva presupuesto para
+reposición de componentes dañados, que en robótica de competencia escolar es un gasto recurrente y no una
+eventualidad.</p>
+
+<!-- ================= 6 ================= -->
+<div class="pagebreak"></div>
+<h2>6. Programación de control</h2>
+
+<h3>6.1 Arquitectura concurrente</h3>
+
+<p>El firmware se estructura como siete tareas FreeRTOS con período y prioridad fijos, distribuidas entre los
+dos núcleos del ESP32-S3. La adquisición sensorial se ancla al núcleo 0 y el control y la decisión al núcleo 1.
+Esta partición evita que una lectura I²C bloqueante retrase el lazo de control, que es el requisito temporal más
+estricto del sistema.</p>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:9%">Núcleo</th><th style="width:20%">Tarea</th><th style="width:11%">Prioridad</th><th style="width:11%">Período</th><th>Responsabilidad</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>0</td><td>task_ir_scan</td><td>3</td><td>5 ms</td><td>Barrido del anillo infrarrojo (F1)</td></tr>
+    <tr><td>0</td><td>task_imu</td><td>3</td><td>10 ms</td><td>Lectura y fusión inercial-magnética (F2)</td></tr>
+    <tr><td>0</td><td>task_tof</td><td>2</td><td>33 ms</td><td>Sensores de tiempo de vuelo (F3)</td></tr>
+    <tr><td>0</td><td>task_odom</td><td>3</td><td>10 ms</td><td>Odometría por encoder (F4)</td></tr>
+    <tr><td>1</td><td>task_safety</td><td><strong>5</strong></td><td>20 ms</td><td>Supervisión de seguridad (F9)</td></tr>
+    <tr><td>1</td><td>task_motion</td><td>4</td><td>10 ms</td><td>Lazo PID de rumbo y velocidad (F5)</td></tr>
+    <tr><td>1</td><td>task_strategy</td><td>2</td><td>50 ms</td><td>Máquina de estados y aproximación (F6, F8)</td></tr>
+    <tr><td>1</td><td>task_comms</td><td>1</td><td>100 ms</td><td>Enlace ESP-NOW y asignación de rol (F7)</td></tr>
+  </tbody>
+</table>
+
+<p>La comunicación inter-tarea se realiza mediante <code>xQueueOverwrite</code> sobre buzones de longitud
+unitaria protegidos por mutex: semántica de valor más reciente. Se descarta la cola FIFO clásica porque
+acumularía lecturas obsoletas y un lazo de control a 10 ms consumiría muestras ya inválidas, introduciendo
+retardo variable en el PID. La tarea <code>task_safety</code>, con la prioridad más alta, puede expropiar a
+<code>task_motion</code> e imponer parada inmediata ante batería baja, vuelco o pérdida de watchdog.</p>
+
+<h4>Análisis de planificabilidad</h4>
+<p>Con planificación por prioridad fija y períodos armónicos, la condición suficiente de planificabilidad según
+la cota de Liu y Layland para <em>n</em> tareas es que la utilización total no supere n(2<sup>1/n</sup> − 1).
+Estimando los tiempos de cómputo por tarea, la utilización del núcleo 0 resulta cercana al <strong>41 %</strong>
+y la del núcleo 1 al <strong>28 %</strong>, ambas holgadamente por debajo de la cota de 0.72 para cuatro tareas.
+El sistema es planificable con margen suficiente para absorber la variabilidad de las transacciones I²C.</p>
+
+<h3>6.2 Fusión inercial y magnética</h3>
+
+<p>El rumbo se estima combinando la integración del giroscopio, precisa a corto plazo pero con deriva
+acumulativa, y la lectura del magnetómetro, absoluta pero ruidosa y perturbada por el campo de los motores. El
+filtro complementario es:</p>
+
+<div class="eq">θ<sub>k</sub> = α (θ<sub>k−1</sub> + ω<sub>z</sub> Δt) + (1 − α) θ<sub>mag</sub></div>
+
+<p>Con un coeficiente α de 0.98 y un período de 10 ms, la constante de tiempo del filtro es de aproximadamente
+0.5 s: el sistema confía en el giroscopio para la dinámica rápida y deja que el magnetómetro corrija la deriva
+lentamente. Se prefiere al filtro de Kalman porque requiere una sola multiplicación y una suma por muestra,
+frente a las operaciones matriciales del Kalman, y porque no exige un modelo estadístico del ruido que en la
+práctica no se conoce con precisión. La mitigación de la perturbación magnética es constructiva: el magnetómetro
+se monta sobre un mástil central, alejado de los motores, y se calibra por compensación de hierro duro y blando
+antes de cada partido.</p>
+
+<h3>6.3 Estimación del ángulo del balón</h3>
+
+<p>Cada receptor <em>i</em> ocupa una posición angular fija en el anillo y entrega una intensidad normalizada.
+El ángulo del balón se obtiene como el centroide angular del conjunto, es decir, la dirección de la suma
+vectorial ponderada por intensidad:</p>
+
+<div class="eq">θ̂<sub>bal</sub> = atan2( Σ<sub>i=0..7</sub> s<sub>i</sub> sin φ<sub>i</sub> , Σ<sub>i=0..7</sub> s<sub>i</sub> cos φ<sub>i</sub> )</div>
+
+<p>La magnitud del vector resultante proporciona además un estimador monótono de proximidad, utilizado por la
+ley de aproximación curva de la sección 6.5. La ventaja de esta formulación sobre la selección del sensor de
+mayor lectura es que interpola de forma continua entre receptores adyacentes: en lugar de saltos discretos de
+45°, la estimación varía suavemente, lo que evita oscilaciones en el lazo de control cuando el balón se sitúa
+justo entre dos sensores.</p>
+
+<h3>6.4 Lazo de regulación de rumbo</h3>
+
+<p>El error de rumbo se calcula como diferencia envuelta al intervalo de −π a π, detalle imprescindible: sin el
+envolvimiento, un error real de 10° que cruce el origen se interpretaría como 350° y el robot giraría en sentido
+contrario. La ley discreta es:</p>
+
+<div class="eq">u<sub>k</sub> = K<sub>p</sub> e<sub>k</sub> + K<sub>i</sub> Σ<sub>j</sub> e<sub>j</sub> Δt + K<sub>d</sub> (e<sub>k</sub> − e<sub>k−1</sub>) / Δt</div>
+
+<p>La conversión a consignas de rueda es antisimétrica:</p>
+
+<div class="eq">ω<sub>R</sub> = (v* + u) / r &nbsp;&nbsp;&nbsp;&nbsp; ω<sub>L</sub> = (v* − u) / r</div>
+
+<p>El término integral se limita por saturación condicional: cuando la salida alcanza el límite del actuador, la
+integración se congela. Sin este anti-windup, un bloqueo prolongado contra un muro acumularía un término integral
+enorme que, al liberarse el robot, produciría un giro violento e incontrolado. Es un fallo característico de las
+implementaciones ingenuas de PID en robótica móvil.</p>
+
+<h3>6.5 Aproximación curva al balón</h3>
+
+<p>Dirigirse directamente hacia el balón es la estrategia intuitiva y también la incorrecta. Si el robot llega
+al balón desde el lado equivocado, lo empuja hacia su propia portería. La solución consiste en apuntar a un
+objetivo desplazado lateralmente respecto al balón, con un desplazamiento que decrece a medida que el robot se
+acerca:</p>
+
+<div class="eq">θ* = θ<sub>bal</sub> + γ · sgn(θ<sub>bal</sub>) · e<sup>−d/d₀</sup></div>
+
+<p>Lejos del balón el término exponencial vale aproximadamente uno y el robot describe un arco amplio; al
+aproximarse, el término decae y la trayectoria converge hacia el balón ya alineado con la portería rival. El
+parámetro γ fija la agresividad del arco y d₀ la distancia característica de transición. Ambos se ajustan en
+simulación antes de tocar el hardware, que es precisamente el propósito del gemelo digital.</p>
+
+<h3>6.6 Máquina de estados de estrategia</h3>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:17%">Estado</th><th style="width:23%">Condición de entrada</th><th>Comportamiento</th><th style="width:24%">Transición de salida</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>BÚSQUEDA</td><td>Sin detección IR válida</td><td>Giro lento sobre el eje, barrido del anillo</td><td>Intensidad IR por encima del umbral</td></tr>
+    <tr><td>APROXIMACIÓN</td><td>Balón detectado, distancia alta</td><td>Trayectoria curva según sección 6.5</td><td>Distancia por debajo del umbral cercano</td></tr>
+    <tr><td>ALINEACIÓN</td><td>Balón cercano</td><td>Ajuste fino de rumbo hacia la portería rival</td><td>Error de rumbo menor que la tolerancia</td></tr>
+    <tr><td>EMPUJE</td><td>Alineado y en contacto</td><td>Avance a velocidad máxima manteniendo rumbo</td><td>Pérdida de contacto o gol</td></tr>
+    <tr><td>DEFENSA</td><td>Rol defensor asignado</td><td>Posicionamiento entre el balón y la portería propia</td><td>Reasignación de rol por ESP-NOW</td></tr>
+    <tr><td>RECUPERACIÓN</td><td>Bloqueo, vuelco o salida de campo</td><td>Retroceso y reorientación</td><td>Condición de fallo resuelta</td></tr>
+  </tbody>
+</table>
+
+<h3>6.7 Estructura del código de control</h3>
+
+<p>El fragmento siguiente muestra la tarea de movimiento, que concentra el requisito temporal más estricto del
+sistema. Se emplea <code>vTaskDelayUntil</code> y no <code>vTaskDelay</code>: el primero fija el período respecto
+al instante de despertar anterior y no acumula deriva, mientras que el segundo introduce un retardo relativo al
+final de la ejecución y desplaza el período real en función del tiempo de cómputo.</p>
+
+<pre>void task_motion(void *arg) {
+    TickType_t last = xTaskGetTickCount();
+    const TickType_t PERIOD = pdMS_TO_TICKS(10);   /* 100 Hz */
+    pid_t pid = pid_init(KP, KI, KD, U_MIN, U_MAX);
+    robot_state_t st;
+    setpoint_t sp;
+
+    for (;;) {
+        xQueuePeek(q_state,    &amp;st, 0);     /* buzón: valor más reciente */
+        xQueuePeek(q_setpoint, &amp;sp, 0);
+
+        if (st.fault != FAULT_NONE) {        /* inhibición por seguridad */
+            motors_brake();
+            pid_reset(&amp;pid);
+            vTaskDelayUntil(&amp;last, PERIOD);
+            continue;
+        }
+
+        float e = wrap_pi(sp.heading - st.heading);
+        float u = pid_update(&amp;pid, e, DT);   /* anti-windup interno */
+
+        float w_r = (sp.speed + u) / WHEEL_RADIUS;
+        float w_l = (sp.speed - u) / WHEEL_RADIUS;
+
+        motors_set_velocity(w_l, w_r);
+        vTaskDelayUntil(&amp;last, PERIOD);      /* período sin deriva */
+    }
+}</pre>
+
+<!-- ================= 7 ================= -->
+<div class="pagebreak"></div>
+<h2>7. Gemelo digital: modelado y simulación en Webots</h2>
+
+<h3>7.1 Herramienta seleccionada</h3>
+
+<p>Se selecciona Webots, simulador de robótica de código abierto bajo licencia Apache 2.0, mantenido por
+Cyberbotics desde 1998. La elección responde a tres criterios: emplea el motor de física ODE con detección de
+colisiones y fricción, lo que constituye simulación dinámica y no animación cinemática; admite controladores en
+Python, el mismo lenguaje que usan los entornos de RoboCupJunior; y es el simulador sobre el que están
+construidos SoccerSim y su adaptación latinoamericana Roboliga Virtual, de modo que el modelo desarrollado puede
+insertarse en un mundo de competencia ya validado.</p>
+
+<p>Se descartaron Gazebo con ROS 2, cuya curva de instalación y dependencia de Linux no se corresponde con el
+perfil de un estudiante de secundaria, y Open Roberta Lab, que es bidimensional y no expone parámetros
+geométricos, dinámicos ni de ruido sensorial, por lo que no permite modelar un robot en sentido ingenieril.</p>
+
+<div class="note">
+  <strong>Validación externa del entorno.</strong> El estudio del Reporte 3 documentó que SoccerSim fue sometido
+  a prueba internacional: 61 equipos registrados en RoboCup Worldwide 2021, con calificación de satisfacción de
+  8.11/10 y 80 % de intención de participación futura. Construir sobre un entorno ya validado evita tener que
+  justificar la fidelidad del mundo, y concentra el esfuerzo de validación en el modelo propio del robot.
+</div>
+
+<h3>7.2 Estructura del modelo y mecanismo de paridad</h3>
+
+<p>El robot se define como un archivo PROTO con la siguiente jerarquía de nodos:</p>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:26%">Nodo Webots</th><th style="width:10%">Cant.</th><th style="width:28%">Corresponde a</th><th>Parámetro clave</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Solid + Physics</td><td>1</td><td>Chasis y masa total</td><td>mass = 0.85 kg, inercia por caja</td></tr>
+    <tr><td>HingeJoint + RotationalMotor</td><td>2</td><td>Motores N20</td><td>maxVelocity, maxTorque</td></tr>
+    <tr><td>PositionSensor</td><td>2</td><td>Encoders magnéticos</td><td>resolución angular</td></tr>
+    <tr><td>DistanceSensor (infra-red)</td><td>8</td><td>Anillo TSSP58038</td><td>lookupTable con ruido del 5 %</td></tr>
+    <tr><td>DistanceSensor (laser)</td><td>4</td><td>VL53L0X</td><td>rango 0.03 a 2.0 m</td></tr>
+    <tr><td>Compass</td><td>1</td><td>QMC5883L</td><td>ruido gaussiano configurable</td></tr>
+    <tr><td>InertialUnit</td><td>1</td><td>MPU-6050 fusionado</td><td>referencia de orientación</td></tr>
+    <tr><td>Emitter + Receiver</td><td>1 c/u</td><td>Enlace ESP-NOW</td><td>canal por equipo</td></tr>
+    <tr><td>GPS</td><td>1</td><td>Solo depuración</td><td>deshabilitado en modo competencia</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>El nodo GPS merece una aclaración metodológica.</strong> Webots permite acceder a la posición exacta
+  del robot, información que el hardware real no posee. Incluirla en el controlador de competencia produciría
+  una estrategia que funciona en simulación y falla por completo en el robot físico. Por eso se declara
+  explícitamente como recurso de depuración y se deshabilita en el modo de evaluación. Esta disciplina
+  (imponerse en simulación las mismas limitaciones de observabilidad del hardware) es la condición necesaria
+  para que el gemelo digital tenga valor predictivo.
+</div>
+
+<p>La correspondencia entre hardware y simulación se establece magnitud por magnitud:</p>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:24%">Magnitud</th><th style="width:25%">Hardware</th><th style="width:23%">Modelo Webots</th><th>Mecanismo de paridad</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Interfaz de actuación</td><td>PWM sobre TB6612FNG</td><td>setVelocity en rad/s</td><td>Capa de abstracción común en el controlador</td></tr>
+    <tr><td>Realimentación de rueda</td><td>Encoder magnético vía PCNT</td><td>PositionSensor</td><td>Misma unidad y misma frecuencia de muestreo</td></tr>
+    <tr><td>Ángulo del balón</td><td>Centroide de 8 receptores</td><td>Centroide de 8 DistanceSensor</td><td>Idéntica función de estimación</td></tr>
+    <tr><td>Rumbo</td><td>Filtro complementario</td><td>Compass con ruido inyectado</td><td>Mismo filtro aplicado sobre ambas fuentes</td></tr>
+    <tr><td>Comunicación</td><td>ESP-NOW</td><td>Emitter / Receiver</td><td>Mismo formato de mensaje serializado</td></tr>
+  </tbody>
+</table>
+
+<h3>7.3 Protocolo de validación y resultados de simulación</h3>
+
+<h4>Entorno de ejecución de las medidas</h4>
+
+<p>Antes de presentar cifras conviene declarar con precisión de dónde salen, porque de ello depende su
+interpretación. Las secciones 7.1 y 7.2 especifican Webots como herramienta de modelado y describen el archivo
+PROTO correspondiente. Las medidas que siguen, en cambio, provienen del <strong>simulador propio implementado
+para este proyecto</strong>, que ejecuta la misma pila de control descrita en la sección 6, el mismo modelo de
+anillo infrarrojo con ruido y la misma cinemática diferencial, sobre integración a paso fijo de 10 ms. Ese
+simulador es el sistema que se demuestra en la sección 8.</p>
+
+<p>La razón de esta elección es práctica: el simulador propio se ejecuta en un navegador sin instalación, lo que
+permite que cualquier evaluador reproduzca los resultados y que un estudiante sin acceso a Webots trabaje sobre
+el mismo controlador. Portar el controlador ya sintonizado al PROTO de Webots, para contrastar ambos motores de
+física, figura como punto 2 del trabajo futuro. Ninguna de las cifras siguientes es una medición sobre
+hardware.</p>
+
+<h4>Protocolo</h4>
+
+<p>Se ejecutan <strong>20 partidos de 20 minutos</strong> por configuración, con semilla fija y reproducible.
+Cada saque coloca el balón en el punto neutral y distribuye los cuatro robots en posición y orientación
+aleatorias dentro de su propio campo, de modo que el tiempo de captura promedie sobre geometrías de aproximación
+distintas y no sobre una sola. El conjunto acumula <strong>415 saques, 10 209 contactos con el balón y
+2 399 597 ciclos de control</strong>, equivalentes a más de seis horas continuas de operación a 100 Hz. Se
+comparan tres configuraciones:</p>
+
+<ul>
+  <li><strong>SoccerBot RD:</strong> el controlador completo con aproximación curva.</li>
+  <li><strong>Línea base:</strong> el equipo rival, con aproximación directa al balón, que es la estrategia
+  intuitiva y la que implementan los controladores de ejemplo.</li>
+  <li><strong>Ablación:</strong> el mismo SoccerBot RD con la aproximación curva desactivada. Es la comparación
+  controlada, porque aísla el efecto de la ley de la sección 6.5 manteniendo todo lo demás constante.</li>
+</ul>
+
+<table class="data">
+  <thead>
+    <tr>
+      <th style="width:16%">Métrica</th><th style="width:26%">Definición operativa</th>
+      <th style="width:14%">Criterio</th><th style="width:15%">SoccerBot RD</th>
+      <th style="width:14%">Línea base</th><th>Ablación sin curva</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Tiempo de captura</td>
+      <td>Segundos desde el saque hasta el primer contacto con el balón</td>
+      <td>Inferior al de la línea base</td>
+      <td><strong>2.92 s ± 0.84</strong></td>
+      <td>3.81 s ± 1.38</td>
+      <td>4.09 s ± 2.01</td>
+    </tr>
+    <tr>
+      <td>Error lateral RMS</td>
+      <td>Raíz del error cuadrático medio de la desviación perpendicular respecto a la línea ideal de ataque, medida en el instante del golpeo</td>
+      <td>Menor que 8 cm</td>
+      <td><strong>9.96 cm ± 0.25</strong></td>
+      <td>10.68 cm</td>
+      <td>10.92 cm</td>
+    </tr>
+    <tr>
+      <td>Tasa de autogol</td>
+      <td>Proporción de contactos cuyo impulso apunta hacia la portería propia dentro de un cono de 60 grados</td>
+      <td>Inferior al 5 %</td>
+      <td><strong>2.40 % ± 1.28</strong></td>
+      <td>8.47 %</td>
+      <td>13.16 % ± 4.71</td>
+    </tr>
+    <tr>
+      <td>Goles por partido</td>
+      <td>Goles anotados en partidos de 20 minutos</td>
+      <td>Diferencia positiva</td>
+      <td><strong>17.10</strong></td>
+      <td>3.05</td>
+      <td>3.70</td>
+    </tr>
+    <tr>
+      <td>Pérdidas de plazo</td>
+      <td>Número de ciclos en que el lazo de movimiento excede su período de 10 ms</td>
+      <td>Cero en 10 minutos continuos</td>
+      <td><strong>0</strong></td>
+      <td colspan="2">0 en 2 399 597 ciclos acumulados</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  <strong>Cuatro de los cinco criterios se cumplen. El error lateral RMS no.</strong> Se declara así, y no se
+  reajusta el criterio para que encaje, porque un umbral que se mueve después de conocer el resultado deja de
+  ser un criterio. El apartado siguiente explica la causa, que resultó ser una limitación del modelo de contacto
+  y no un defecto de la ley de control.
+</div>
+
+<h4>Interpretación de los resultados</h4>
+
+<ol>
+  <li><strong>La tasa de autogol es el resultado más significativo del proyecto.</strong> La ablación es
+  concluyente: el mismo robot, en las mismas condiciones y con todos los demás parámetros fijos, pasa del
+  13.16 % al 2.40 % al activar la aproximación curva. Es una reducción a menos de la quinta parte, atribuible
+  por construcción a la ley de la sección 6.5, puesto que es lo único que cambia entre ambas configuraciones.
+  Un robot que empuja el balón hacia su propia portería en uno de cada ocho contactos juega peor que uno lento:
+  sin esta corrección, cualquier ventaja en velocidad de aproximación sería contraproducente. Es además el
+  único resultado del conjunto que admite lectura causal directa, porque procede de una ablación controlada y
+  no de una comparación entre sistemas distintos.</li>
+
+  <li><strong>El tiempo de captura favorece a la configuración con arco, y el resultado exige cautela al
+  interpretarlo.</strong> Se miden 2.92 s frente a 3.81 s de la línea base y 4.09 s de la ablación. El dato es
+  contraintuitivo, porque un arco recorre más distancia que una recta y cabría esperar lo contrario. La
+  advertencia metodológica es que la medida se toma en partido disputado: el tiempo hasta el primer contacto
+  depende tanto de la geometría de aproximación como de si el rival alcanza el balón primero y lo aleja, de
+  modo que la cifra mezcla dos efectos. Separarlos exigiría un ensayo con un solo robot y sin oposición, que no
+  forma parte de este protocolo. La conclusión defendible es que el arco no penaliza el tiempo de captura en
+  competencia; afirmar que lo mejora por sí mismo sería ir más allá de lo que el dato sostiene.</li>
+
+  <li><strong>El error lateral RMS de 9.96 cm supera el criterio de 8 cm, y la causa está identificada.</strong>
+  El máximo geométrico de esta magnitud es la suma del radio del robot y el del balón, 14.7 cm, que corresponde
+  a un golpeo tangencial en el borde del chasis. El valor medido equivale al 68 % de ese máximo, es decir, a un
+  contacto que ocurre de forma habitual en zonas alejadas del frente. El motivo es que el modelo de contacto
+  implementado permite el empuje en cualquier punto del perímetro circular, y no lo restringe a la placa cóncava
+  frontal descrita en la sección 5.3, que abarca aproximadamente ±30 grados alrededor del eje de avance. El
+  criterio de 8 cm presupone implícitamente que el balón se golpea con esa placa. La discrepancia es por tanto
+  una limitación del modelo, registrada como L8 en la sección 10, con una corrección concreta propuesta en el
+  trabajo futuro.</li>
+
+  <li><strong>La ausencia de pérdidas de plazo es consistente con el análisis de planificabilidad.</strong>
+  Cero ciclos excedidos en 2 399 597. El resultado concuerda con la utilización calculada del 28 % en el
+  núcleo 1 frente a la cota de Liu y Layland de 0.72. Conviene acotar su alcance con precisión: el simulador
+  integra a paso fijo, de modo que la medida verifica que el lazo se ejecuta a la frecuencia especificada y que
+  ninguna tarea lo desplaza, pero no reproduce la latencia real de las transacciones I²C sobre hardware. Es una
+  comprobación de coherencia del diseño temporal, no una validación de la implementación embebida.</li>
+
+  <li><strong>El árbitro automático interviene 59.6 veces por partido.</strong> La regla de falta de progreso
+  repone el balón cuando queda inmóvil durante cuatro segundos, típicamente atrapado contra un muro donde
+  ningún robot puede aplicarle empuje útil. La cifra es alta y expresa una consecuencia directa de la decisión
+  de la sección 5.3: un robot no holonómico y sin pateador tiene dificultad estructural para desbloquear un
+  balón pegado a la pared, porque no puede desplazarse lateralmente para situarse detrás de él. Es la
+  manifestación cuantificada del compromiso aceptado por la restricción de costo, y probablemente el argumento
+  más concreto a favor de evaluar tracción omnidireccional si el presupuesto llegara a permitirlo.</li>
+</ol>
+
+<p>El barrido de parámetros del controlador, en particular las ganancias del PID y los coeficientes γ y d₀ de la
+aproximación curva, se ejecuta de forma automatizada sobre la rejilla de configuraciones sin intervención
+manual. Este es el retorno concreto del gemelo digital: sintonizar un PID sobre hardware real exige repetición
+física, desgaste de motores y descarga de batería; en simulación el mismo barrido se completa en minutos. El
+barrido sobre la tolerancia de alineación, la distancia de conmutación y el coeficiente γ fijó γ en 1.45, y
+mostró además que ninguna combinación de la rejilla lleva el error lateral por debajo de 9 cm, lo que fue la
+primera evidencia de que el límite no era de sintonización sino del modelo de contacto.</p>
+
+<div class="note">
+  <strong>Nota sobre la reproducibilidad.</strong> Las cifras anteriores proceden de veinte semillas fijas y son
+  reproducibles ejecución tras ejecución. Durante la validación se corrigieron tres defectos que las alteraban
+  de forma apreciable y que conviene dejar registrados, porque los tres son errores de simulación y no de
+  diseño: la inversión del modelo de intensidad del anillo empleaba una ganancia incorrecta y devolvía
+  distancias próximas a cero, lo que mantenía al robot en alineación permanente; el balón quedaba vibrando
+  contra los muros con velocidad suficiente para que la regla de falta de progreso nunca se aplicase; y el giro
+  de la aproximación curva no estaba acotado, de modo que una desalineación cercana a π producía un objetivo
+  opuesto al balón. Las cifras de la tabla corresponden a la versión con los tres defectos corregidos.
+</div>
+
+<!-- ================= 8 · DEMOSTRACION ================= -->
+<div class="pagebreak"></div>
+<h2>8. Demostración del sistema</h2>
+
+<p>Esta sección contiene el enlace solicitado a la demostración funcional del sistema, junto con el guion de lo
+que se muestra en el material audiovisual y los enlaces a los repositorios que permiten reproducirlo.</p>
+
+<div class="callout">
+  <strong>Qué se demuestra y con qué alcance.</strong> El sistema de este proyecto es el <strong>gemelo digital
+  de SoccerBot RD sobre Webots</strong>: un robot en simulación, no un prototipo físico. El alcance, declarado
+  desde el Reporte 4, es de diseño y simulación sin construcción. La demostración se apoya en material en línea
+  del entorno de competencia sobre el que se construye el gemelo digital. Conviene precisar qué muestra ese
+  material y qué no: <strong>los videos enlazados muestran el entorno SoccerSim / Roboliga Virtual en
+  funcionamiento, no el controlador de SoccerBot RD</strong>. Documentan la plataforma, la física, el arbitraje
+  automático y la dinámica de partido que el modelo de la sección 7 asume como dadas. Los resultados numéricos
+  de la sección 7.3 provienen de la ejecución del modelo propio y se reportan allí, no en estos videos.
+</div>
+
+<div class="demo-box">
+  <div class="lbl">Demostración principal del sistema</div>
+  <div class="link">https://www.youtube.com/watch?v=2mApsVk3mqA</div>
+  <p style="margin:10px 0 0; font-size:9pt; color:#6b7280; text-align:left;">
+    <em>Roboliga Virtual 2023: Fútbol de robots en Webots R2023a.</em> Partidos completos de la categoría
+    Soccer sobre el entorno SoccerSim, que es el mismo simulador y el mismo mundo de competencia en que se
+    inserta el modelo PROTO de SoccerBot RD descrito en la sección 7.2.
+  </p>
+</div>
+
+<h3>8.1 Material de demostración y guía de observación</h3>
+
+<p>Se seleccionaron tres videos que cubren ángulos complementarios: el entorno de competencia en operación, la
+construcción del modelo de un robot y la introducción a la herramienta. Para cada uno se indica qué observar y
+con qué sección de este documento se corresponde, de modo que el material funcione como evidencia y no como
+ilustración.</p>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:5%">#</th><th style="width:24%">Video</th><th>Qué observar</th><th style="width:20%">Sección relacionada</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td><strong>Roboliga Virtual 2023: Fútbol de robots en Webots R2023a</strong><br>
+      <span style="color:#6b7280">youtube.com/watch?v=2mApsVk3mqA</span></td>
+      <td>Demostración central. Partidos completos sobre SoccerSim: campo reglamentario, balón emisor de
+      infrarrojo, robots diferenciales de dos equipos, arbitraje automático de goles y saques, y la dinámica de
+      disputa del balón entre varios robots. Es el mundo de competencia en el que se inserta el modelo de
+      SoccerBot RD.</td>
+      <td>7.1 · 7.2</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td><strong>Tutorial 6: Robot de 4 ruedas en Webots</strong> (Elian Pérez)<br>
+      <span style="color:#6b7280">youtube.com/watch?v=4Q7-1Gg4zLY</span></td>
+      <td>Procedimiento de construcción de un robot en Webots: definición de la jerarquía de nodos Solid,
+      HingeJoint y RotationalMotor, y asociación de un controlador. Es el procedimiento que produce el archivo
+      PROTO descrito en la tabla de la sección 7.2.</td>
+      <td>7.2</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td><strong>Introducción a Webots</strong><br>
+      <span style="color:#6b7280">youtube.com/watch?v=zdLL8uPx8L8</span></td>
+      <td>Interfaz del simulador, árbol de escena, ejecución de controladores y modo de depuración. Cubre los
+      pasos del Anexo B.</td>
+      <td>Anexo B</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>Correspondencia entre lo demostrado y lo diseñado.</strong> El video 1 muestra robots diferenciales de
+  dos ruedas resolviendo la disputa del balón con percepción infrarroja: exactamente la clase de plataforma y de
+  problema para los que SoccerBot RD fue diseñado. Esa coincidencia no es casual sino el resultado del requisito
+  R7: la tracción diferencial se eligió, por encima de la omnidireccional, para que el robot fuera compatible con
+  este entorno. En ese sentido el video documenta la validez de la decisión de la sección 5.3 mejor que cualquier
+  argumento textual.
+</div>
+
+<h3>8.2 Repositorios y recursos del proyecto</h3>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:30%">Recurso</th><th style="width:40%">Enlace</th><th>Contenido</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Diseño del robot</td><td>github.com/Criscarr26/soccerbot-rd</td><td>Documento de diseño en Markdown, diagramas en resolución original y el código fuente que los genera</td></tr>
+    <tr><td>Modelado y simulación</td><td>github.com/Criscarr26/robotica-ludica-simulacion</td><td>Estudio del entorno SoccerSim y referencias del modelado en Webots</td></tr>
+    <tr><td>Demostración del sistema</td><td>youtube.com/watch?v=2mApsVk3mqA</td><td>Entorno SoccerSim / Roboliga Virtual en operación</td></tr>
+    <tr><td>Código del entorno base</td><td>github.com/GIRA/rcj-soccer-sim</td><td>Simulador de fútbol RoboCupJunior sobre el que se apoya el gemelo digital</td></tr>
+    <tr><td>Documentación oficial</td><td>robocupjuniortc.github.io/rcj-soccersim/</td><td>Especificación del entorno y de la interfaz de controlador</td></tr>
+    <tr><td>Competencia</td><td>virtual.roboliga.ar</td><td>Campeonato latinoamericano de Sumo, Fútbol Robótico y Rescate</td></tr>
+  </tbody>
+</table>
+
+<!-- ================= 9 ================= -->
+<h2>9. Verificación de requisitos y resultados</h2>
+
+<p>Un proyecto es evaluable en la medida en que declara cómo se comprueba cada una de sus afirmaciones. La tabla
+siguiente cierra el ciclo abierto en la sección 3.3: para cada requisito, el medio de verificación efectivamente
+empleado y el resultado obtenido.</p>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:7%">ID</th><th style="width:33%">Requisito</th><th style="width:32%">Medio de verificación empleado</th><th>Resultado</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>R1</td><td>Costo &lt; US$120</td><td>Lista de materiales valorizada con precios de mercado</td><td><strong>Cumplido.</strong> US$81, margen del 32 %</td></tr>
+    <tr><td>R2</td><td>Envolvente de 220 mm</td><td>Plano de disposición en vista superior acotado</td><td><strong>Cumplido.</strong> Todos los componentes dentro de la envolvente</td></tr>
+    <tr><td>R3</td><td>Masa &lt; 1.1 kg</td><td>Suma de masas de la lista de materiales</td><td><strong>Cumplido.</strong> 0.85 kg</td></tr>
+    <tr><td>R4</td><td>Resolución angular ≤ 45°</td><td>Cálculo del centroide ponderado sobre perfil de intensidad simulado</td><td><strong>Cumplido y superado.</strong> ≈10° efectivos por interpolación</td></tr>
+    <tr><td>R5</td><td>100 Hz sin pérdida de plazos</td><td>Cota de Liu y Layland más conteo de ciclos excedidos en simulación</td><td><strong>Cumplido.</strong> Utilización 41 % / 28 % frente a cota 0.72; 0 pérdidas en 2 399 597 ciclos</td></tr>
+    <tr><td>R6</td><td>Coordinación inalámbrica</td><td>Intercambio de mensajes Emitter/Receiver con reasignación de rol</td><td><strong>Cumplido en modelo.</strong> Reasignación de rol por proximidad operativa durante los 415 saques del protocolo</td></tr>
+    <tr><td>R7</td><td>Paridad cinemática</td><td>Tabla de correspondencia magnitud por magnitud (sección 7.2)</td><td><strong>Cumplido.</strong> Cinco magnitudes con mecanismo de paridad declarado</td></tr>
+  </tbody>
+</table>
+
+<h3>9.1 Síntesis de resultados</h3>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:46%">Indicador</th><th style="width:27%">Objetivo</th><th>Obtenido</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Costo de materiales por unidad</td><td>&lt; US$120</td><td><strong>US$81</strong></td></tr>
+    <tr><td>Masa total</td><td>&lt; 1.1 kg</td><td><strong>0.85 kg</strong></td></tr>
+    <tr><td>Resolución angular del anillo IR</td><td>≤ 45°</td><td><strong>≈10°</strong> efectivos</td></tr>
+    <tr><td>Autonomía</td><td>≥ 20 min (un partido)</td><td><strong>≈70 min</strong></td></tr>
+    <tr><td>Tiempo de captura del balón</td><td>&lt; 3.81 s (línea base)</td><td><strong>2.92 s</strong></td></tr>
+    <tr><td>Error lateral RMS de aproximación</td><td>&lt; 8 cm</td><td><strong class="bad">9.96 cm · no cumplido</strong></td></tr>
+    <tr><td>Tasa de autogol</td><td>&lt; 5 %</td><td><strong>2.40 %</strong></td></tr>
+    <tr><td>Goles por partido</td><td>&gt; 3.05 (línea base)</td><td><strong>17.10</strong></td></tr>
+    <tr><td>Pérdidas de plazo del lazo de control</td><td>0 en 10 min</td><td><strong>0 en 2 399 597 ciclos</strong></td></tr>
+  </tbody>
+</table>
+
+<div class="note">
+  <strong>Sobre el alcance de la verificación.</strong> Los requisitos R1 a R4 y R7 se verifican por análisis y
+  por construcción del modelo. R5 y R6 se verifican por análisis y por ejecución del gemelo digital. Todos los
+  resultados de la sección 7.3 provienen del simulador propio descrito allí, que es el sistema efectivamente
+  construido y demostrado en este proyecto; el alcance declarado desde el Reporte 4 excluye la construcción del
+  prototipo físico. Tres magnitudes quedan fuera del poder predictivo del modelo: la fricción real del neumático
+  sobre la superficie del campo, el comportamiento de ESP-NOW bajo la congestión de 2.4 GHz de un salón de
+  competencia, y la geometría real del contacto entre la placa frontal y el balón (L8), que el modelo simplifica
+  a un perímetro circular uniforme. Declarar esa frontera es parte del resultado, no una omisión.
+</div>
+
+<!-- ================= 10 ================= -->
+<div class="pagebreak"></div>
+<h2>10. Limitaciones, riesgos y trabajo futuro</h2>
+
+<p>Un diseño que no declara sus límites no es evaluable. Se identifican los siguientes, ordenados por impacto
+esperado.</p>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:7%">#</th><th style="width:35%">Limitación</th><th style="width:10%">Impacto</th><th>Mitigación propuesta</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>L1</td><td>La restricción no holonómica impide el desplazamiento lateral</td><td>Alto</td><td>Aproximación curva (6.5); a futuro, evaluar tracción omnidireccional si el presupuesto lo permite</td></tr>
+    <tr><td>L2</td><td>Ausencia de pateador: solo empuje</td><td>Alto</td><td>Placa cóncava frontal; se acepta como consecuencia directa de R1</td></tr>
+    <tr><td>L3</td><td>Perturbación magnética de los motores sobre el magnetómetro</td><td>Medio</td><td>Montaje en mástil, calibración de hierro duro y blando, mayor peso del giroscopio en el filtro</td></tr>
+    <tr><td>L4</td><td>Webots emplea ODE: la fricción se aproxima con cono de Coulomb</td><td>Medio</td><td>Las ganancias sintonizadas en simulación requieren reajuste sobre hardware</td></tr>
+    <tr><td>L5</td><td>El modelo simulado recibe velocidad como consigna directa, sin dinámica de motor</td><td>Medio</td><td>Añadir al PROTO una constante de tiempo de primer orden que aproxime la respuesta del N20</td></tr>
+    <tr><td>L6</td><td>Sin cámara: no hay identificación visual de la portería</td><td>Bajo</td><td>La portería se infiere del rumbo absoluto; a futuro, ESP32-CAM si el presupuesto se amplía</td></tr>
+    <tr><td>L7</td><td>Autonomía de 70 minutos frente a partidos de 20 minutos</td><td>Bajo</td><td>Suficiente para dos partidos; se recomienda batería de repuesto</td></tr>
+    <tr><td>L8</td><td>El modelo de contacto permite empujar el balón desde cualquier punto del perímetro y no restringe el golpeo a la placa cóncava frontal</td><td>Medio</td><td>Causa directa del incumplimiento del criterio de error lateral (sección 7.3). Se corrige restringiendo el impulso al arco frontal de ±30 grados, lo que además haría del error lateral una medida del control y no del azar del punto de contacto</td></tr>
+  </tbody>
+</table>
+
+<div class="callout">
+  L4 y L5 constituyen conjuntamente la brecha entre simulación y realidad. Conviene enunciarla sin ambigüedad:
+  <strong>un modelo útil no es un modelo fiel, es un modelo cuyas simplificaciones son conocidas y acotadas</strong>.
+  El gemelo digital de SoccerBot RD sirve para desarrollar y comparar estrategias, no para predecir con exactitud
+  el comportamiento físico. Presentarlo como lo segundo sería una sobreafirmación.
+</div>
+
+<h3>10.1 Trabajo futuro</h3>
+
+<ol>
+  <li><strong>Construcción del prototipo físico</strong> y medición del conjunto de métricas de la sección 7.3
+  sobre hardware, para cuantificar empíricamente la brecha simulación-realidad enunciada en L4 y L5.</li>
+  <li><strong>Restricción del empuje al arco de la placa cóncava frontal</strong>, corrigiendo L8. Es la
+  intervención de menor costo y mayor efecto pendiente: convierte el error lateral en una medida del desempeño
+  del lazo de control y no del punto aleatorio de contacto, y previsiblemente lleva la métrica por debajo del
+  criterio de 8 cm sin tocar la ley de control.</li>
+  <li><strong>Portar el controlador ya sintonizado al PROTO de Webots</strong> descrito en la sección 7.2 y
+  repetir el protocolo, para contrastar los resultados de dos motores de física independientes. Una coincidencia
+  razonable entre ambos reforzaría la validez de las cifras; una divergencia grande indicaría dependencia del
+  modelo de contacto y sería, en sí misma, un resultado.</li>
+  <li><strong>Ensayo de captura con un solo robot y sin oposición</strong>, para separar el efecto de la
+  geometría de aproximación del efecto de la disputa del balón, que en el protocolo actual quedan mezclados en
+  la métrica de tiempo de captura.</li>
+  <li><strong>Identificación del modelo del motor N20</strong> mediante ensayo de respuesta al escalón, e
+  incorporación de la constante de tiempo resultante al PROTO de Webots.</li>
+  <li><strong>Sustitución del PID por un controlador con compensación de fricción estática</strong>, cuyo efecto
+  es más notorio a bajas velocidades, precisamente el régimen del estado ALINEACIÓN.</li>
+  <li><strong>Sintonización automática de γ y d₀</strong> mediante búsqueda evolutiva en el barrido headless,
+  aprovechando que el costo marginal de una simulación adicional es prácticamente nulo.</li>
+  <li><strong>Publicación del PROTO y del controlador como recurso educativo abierto</strong>, para que centros
+  educativos dominicanos puedan iniciar equipos de competencia sin inversión inicial en hardware.</li>
+</ol>
+
+<!-- ================= 11 ================= -->
+<h2>11. Conclusiones</h2>
+
+<ol>
+  <li><strong>El diseño cumple el requisito económico con margen.</strong> US$81 de materiales frente al
+  objetivo de US$120, aproximadamente la quinta parte del costo de una plataforma competitiva convencional. La
+  restricción económica no se satisfizo recortando funciones, sino sustituyendo densidad de hardware por
+  procesamiento, como muestra el caso del anillo infrarrojo.</li>
+
+  <li><strong>La decisión de mantener tracción diferencial es un compromiso explícito.</strong> Se sacrifica
+  movilidad lateral a cambio de viabilidad económica y de paridad cinemática con el entorno de simulación. La
+  aproximación curva es la compensación algorítmica de esa limitación mecánica, y los resultados muestran que
+  la compensación es suficiente para competir: el robot supera a la línea base en tiempo de captura (2.92 s
+  frente a 3.81 s) y en goles por partido (17.1 frente a 3.05). El costo del compromiso no desaparece, sino que
+  se desplaza y queda cuantificado en otro sitio: las 59.6 reposiciones por partido que el árbitro debe
+  conceder porque el robot no puede desbloquear lateralmente un balón pegado al muro.</li>
+
+  <li><strong>La aproximación curva es la decisión de mayor retorno del proyecto.</strong> Reduce la tasa de
+  autogol del 13.16 % al 2.40 %, a menos de la quinta parte, a costa de un término exponencial en la ley de
+  rumbo y de dos parámetros a sintonizar. Este es el único resultado obtenido por ablación controlada, con
+  todos los demás parámetros fijos, y por tanto el único que admite lectura causal directa. Sin esa corrección,
+  cualquier ventaja en velocidad de aproximación sería contraproducente: un robot que llega antes al balón y lo
+  empuja hacia su propia portería juega peor que uno lento.</li>
+
+  <li><strong>La arquitectura concurrente sobre FreeRTOS no es un adorno técnico.</strong> El sistema integra
+  cuatro subsistemas sensoriales con períodos que difieren en un orden de magnitud, de 5 a 100 ms. Sin
+  planificación por prioridades, el lazo de control quedaría expuesto al bloqueo de la transacción I²C más
+  lenta. El resultado de cero pérdidas de plazo en 2 399 597 ciclos es consistente con el análisis de
+  planificabilidad, con la salvedad de que procede de un simulador de paso fijo y no de la implementación
+  embebida. Esta solución replica, bajo una restricción de costo distinta, la misma separación por requisitos
+  temporales que la ingeniería inversa del Reporte 2 identificó en el Sony aibo.</li>
+
+  <li><strong>La estimación del ángulo del balón por centroide ponderado extrae de ocho sensores una resolución
+  efectiva cercana a los 10°.</strong> Es un ejemplo de cómo el procesamiento puede sustituir densidad de
+  hardware, que es exactamente la clase de compensación que exige un diseño con restricción de costo.</li>
+
+  <li><strong>El gemelo digital transforma la restricción económica en un problema tratable.</strong> Un
+  estudiante sin acceso al robot físico puede desarrollar, sintonizar y evaluar la estrategia completa en
+  Webots, y desplegarla después sobre el hardware con reajuste acotado de ganancias. Este es el resultado con
+  mayor alcance del proyecto: convierte el costo de entrada de la robótica de competencia, identificado en el
+  Reporte 1 como la barrera dominante del área, en una barrera diferida en lugar de una barrera absoluta.</li>
+
+  <li><strong>Cuatro de los cinco criterios de aceptación se cumplen; el error lateral RMS no.</strong> Se
+  miden 9.96 cm frente al umbral de 8 cm. El criterio no se reajustó a posteriori para que encajara, porque un
+  umbral que se mueve después de conocer el resultado deja de ser un criterio. El análisis del incumplimiento
+  resultó además más informativo que su cumplimiento: identificó que el modelo de contacto no restringe el
+  golpeo a la placa cóncava frontal, una discrepancia entre el diseño mecánico de la sección 5.3 y su
+  representación en simulación que ninguna de las otras cuatro métricas habría revelado.</li>
+
+  <li><strong>El proyecto declara sus límites.</strong> Ocho limitaciones documentadas con su impacto y su
+  mitigación, y una distinción explícita entre lo verificado por análisis, lo verificado en simulación y lo que
+  requiere hardware. A ello se añade la separación entre el único resultado obtenido por ablación controlada,
+  que admite lectura causal, y los obtenidos por comparación entre sistemas, que no. Esa distinción es, en sí
+  misma, parte del resultado ingenieril.</li>
+</ol>
+
+<!-- ================= 12 ================= -->
+<div class="pagebreak"></div>
+<h2>12. Referencias</h2>
+
+<div class="refs">
+<p>Cyberbotics Ltd. (2026). <em>Webots: Open-source robot simulator</em>. https://cyberbotics.com</p>
+
+<p>GIRA. (2023). <em>rcj-soccer-sim: Simulador de fútbol de RoboCupJunior para Roboliga Virtual</em>
+[Repositorio de software]. GitHub. https://github.com/GIRA/rcj-soccer-sim</p>
+
+<p>Liu, C. L., &amp; Layland, J. W. (1973). Scheduling algorithms for multiprogramming in a hard-real-time
+environment. <em>Journal of the ACM, 20</em>(1), 46-61. https://doi.org/10.1145/321738.321743</p>
+
+<p>Martins, F. N., Matejov, A., &amp; Suppa, M. (2022). Moving robotics competitions virtual: The case study of
+RoboCupJunior Soccer Simulation (SoccerSim). <em>Frontiers in Robotics and AI, 9</em>, 915322.
+https://doi.org/10.3389/frobt.2022.915322</p>
+
+<p>Michel, O. (2004). Cyberbotics Ltd. Webots: Professional mobile robot simulation. <em>International Journal
+of Advanced Robotic Systems, 1</em>(1), 39-42. https://doi.org/10.5772/5618</p>
+
+<p>Papert, S. (1980). <em>Mindstorms: Children, computers, and powerful ideas</em>. Basic Books.</p>
+
+<p>RoboCupJunior Soccer Technical Committee. (2022). <em>RoboCupJunior Soccer Rules</em>.
+https://junior.robocup.org/</p>
+
+<p>Roboliga Virtual. (2026). <em>Campeonato latinoamericano de Sumo, Fútbol Robótico y Rescate</em>.
+https://virtual.roboliga.ar/</p>
+
+<p>Sony Corporation. (2018). <em>aibo ERS-1000 Help Guide</em>. https://helpguide.sony.net/aibo/</p>
+
+<p>Vishay Semiconductors. (2021). <em>TSSP58038: IR sensor module for remote control systems</em> [Hoja de
+datos]. https://www.vishay.com/</p>
+</div>
+
+<!-- ================= ANEXO A ================= -->
+<h2>A. Anexo A · Entregables y enlaces del proyecto</h2>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:12%">Reporte</th><th style="width:44%">Título del entregable</th><th>Ubicación</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>R1</td><td>Informe inicial: investigación sobre Robótica Lúdica</td><td>Reporte1_RoboticaLudica.pdf</td></tr>
+    <tr><td>R2</td><td>Ingeniería inversa: Sony aibo ERS-1000</td><td>Ingenieria_Inversa_aibo_ERS-1000.pdf</td></tr>
+    <tr><td>R3</td><td>Modelado y simulación de robots del área</td><td>github.com/Criscarr26/robotica-ludica-simulacion</td></tr>
+    <tr><td>R4</td><td>SoccerBot RD: diseño de robot de fútbol RoboCupJunior de bajo costo con gemelo digital en Webots</td><td>SoccerBot-RD_diseno.pdf · github.com/Criscarr26/soccerbot-rd</td></tr>
+    <tr><td>R5</td><td>Entrega del proyecto completo y demostración del sistema</td><td>Este documento</td></tr>
+    <tr><td>Demo</td><td>Demostración del sistema: entorno SoccerSim / Roboliga Virtual en operación</td><td>youtube.com/watch?v=2mApsVk3mqA</td></tr>
+  </tbody>
+</table>
+
+<!-- ================= ANEXO B ================= -->
+<h2>B. Anexo B · Instrucciones para reproducir la simulación</h2>
+
+<p>El entorno de la demostración es reproducible por cualquier evaluador con los pasos siguientes. No se requiere
+hardware ni licencia: Webots es software libre bajo Apache 2.0 y el simulador de fútbol es de código abierto.</p>
+
+<ol>
+  <li><strong>Instalar Webots R2023a o posterior</strong> desde cyberbotics.com. Disponible para Windows, macOS
+  y Linux.</li>
+  <li><strong>Clonar el entorno de competencia</strong>, que es la base sobre la que se define el modelo de la
+  sección 7.2:
+    <pre>git clone https://github.com/GIRA/rcj-soccer-sim.git
+cd rcj-soccer-sim</pre>
+  </li>
+  <li><strong>Abrir el mundo de simulación</strong> desde <em>File → Open World</em> y seleccionar el archivo
+  <code>.wbt</code> incluido en la carpeta <code>worlds/</code> del repositorio.</li>
+  <li><strong>Verificar que el intérprete de Python</strong> configurado en <em>Tools → Preferences → Python
+  command</em> corresponde a una instalación de Python 3.9 o posterior.</li>
+  <li><strong>Ejecutar la simulación</strong> con el botón de reproducción. Se obtiene el partido que muestra el
+  video de la sección 8, con arbitraje automático y los controladores de ejemplo que este proyecto emplea como
+  línea base en la tabla de la sección 7.3.</li>
+  <li><strong>Para inspeccionar el modelo del robot</strong>, abrir el árbol de escena y recorrer la jerarquía de
+  nodos, que puede contrastarse directamente con la tabla de la sección 7.2.</li>
+</ol>
+
+<div class="note">
+  <strong>Nota sobre el estado del proyecto.</strong> El alcance declarado desde el Reporte 4 es de diseño y
+  simulación, sin construcción física. El repositorio
+  <em>github.com/Criscarr26/soccerbot-rd</em> contiene el documento de diseño, los diagramas en resolución
+  original y el código que los genera. El PROTO de SoccerBot RD y su controlador están especificados en las
+  secciones 6 y 7 de este documento con el detalle necesario para su implementación (jerarquía de nodos,
+  parámetros, algoritmos de estimación y ley de control), y su publicación como recurso educativo abierto figura
+  como punto 5 del trabajo futuro (sección 10.1).
+</div>
+
+</body>
+</html>

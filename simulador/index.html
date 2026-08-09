@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SoccerBot RD · Simulador del sistema</title>
+<style>
+:root{
+  --navy:#1e3a5f; --navy2:#2c4f7c; --accent:#c0504d; --ok:#2e7d5b;
+  --ink:#e8ecf1; --dim:#8fa3b8; --panel:#16202c; --panel2:#1d2936; --line:#2b3a4a;
+}
+*{box-sizing:border-box;}
+body{
+  margin:0; background:#0e151d; color:var(--ink);
+  font-family:"Helvetica Neue",Helvetica,Arial,sans-serif; font-size:13px;
+}
+header{
+  background:var(--navy); padding:14px 22px; border-bottom:4px solid var(--accent);
+}
+header h1{margin:0; font-size:19px; letter-spacing:-.2px;}
+header p{margin:3px 0 0; font-size:11.5px; color:#a9bed6;}
+.wrap{display:flex; gap:16px; padding:16px; align-items:flex-start; flex-wrap:wrap;}
+.left{flex:1 1 780px; min-width:340px;}
+.right{flex:0 1 330px; min-width:300px; display:flex; flex-direction:column; gap:12px;}
+canvas{width:100%; height:auto; display:block; background:#12331f; border-radius:6px;}
+.panel{background:var(--panel); border:1px solid var(--line); border-radius:6px; padding:12px 14px;}
+.panel h2{
+  margin:0 0 10px; font-size:11px; letter-spacing:.13em; text-transform:uppercase;
+  color:var(--accent); font-weight:700;
+}
+.controls{display:flex; gap:8px; flex-wrap:wrap; margin:12px 0 0;}
+button{
+  background:var(--navy2); color:#fff; border:1px solid #3c5f8a; padding:8px 14px;
+  border-radius:4px; cursor:pointer; font-size:12.5px; font-family:inherit;
+}
+button:hover{background:#37628f;}
+button.on{background:var(--accent); border-color:#d4726f;}
+button.ghost{background:transparent; color:var(--dim); border-color:var(--line);}
+.row{display:flex; justify-content:space-between; padding:4px 0; border-bottom:1px solid #222f3d;}
+.row:last-child{border-bottom:0;}
+.row span:first-child{color:var(--dim);}
+.row span:last-child{font-variant-numeric:tabular-nums; font-weight:600;}
+.state{
+  display:inline-block; padding:3px 10px; border-radius:3px; background:var(--accent);
+  font-weight:700; font-size:11.5px; letter-spacing:.06em;
+}
+.bars{display:flex; align-items:flex-end; gap:4px; height:74px; margin:6px 0 2px;}
+.bar{flex:1; background:var(--navy2); border-radius:2px 2px 0 0; min-height:2px; transition:height .05s;}
+.bar.hot{background:var(--accent);}
+.blab{display:flex; gap:4px; font-size:9px; color:var(--dim);}
+.blab span{flex:1; text-align:center;}
+table.m{width:100%; border-collapse:collapse; font-size:11.5px;}
+table.m th{
+  text-align:left; color:var(--dim); font-weight:600; padding:5px 4px;
+  border-bottom:1px solid var(--line); font-size:10.5px;
+}
+table.m td{padding:5px 4px; border-bottom:1px solid #222f3d; font-variant-numeric:tabular-nums;}
+table.m td.v{text-align:right; font-weight:700;}
+.good{color:#4ec98a;} .bad{color:#e2726f;}
+.legend{display:flex; gap:14px; flex-wrap:wrap; font-size:11px; color:var(--dim); margin-top:10px;}
+.legend i{display:inline-block; width:10px; height:10px; border-radius:50%; margin-right:5px; vertical-align:-1px;}
+.note{font-size:11px; color:var(--dim); line-height:1.5; margin:8px 0 0;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>SoccerBot RD · Simulador del sistema de control</h1>
+  <p>Robótica Lúdica · Cristian Carrera 2024-1932 · ITLA · Anillo IR de 8 receptores, filtro complementario, PID con anti-windup, aproximación curva y máquina de estados</p>
+</header>
+
+<div class="wrap">
+  <div class="left">
+    <canvas id="cv" width="820" height="545"></canvas>
+
+    <div class="controls">
+      <button id="bPlay">Pausar</button>
+      <button id="bReset" class="ghost">Reiniciar partido</button>
+      <button id="bApp" class="on">Aproximación: CURVA</button>
+      <button id="bSpeed" class="ghost">Velocidad x1</button>
+      <button id="bRays" class="ghost">Ver anillo IR</button>
+      <button id="bFollow" class="ghost">Seguir al atacante</button>
+    </div>
+
+    <div class="legend">
+      <span><i style="background:#4a90d9"></i>SoccerBot RD (aproximación curva)</span>
+      <span><i style="background:#c0504d"></i>Línea base (aproximación directa)</span>
+      <span><i style="background:#ffb400"></i>Balón emisor de infrarrojo</span>
+    </div>
+
+    <p class="note">
+      El robot resaltado con anillo blanco es el que se telemetriza en el panel derecho.
+      Pulsa sobre cualquier robot para seguir su telemetría.
+    </p>
+  </div>
+
+  <div class="right">
+    <div class="panel">
+      <h2>Telemetría del robot seguido</h2>
+      <div class="row"><span>Estado (F8)</span><span><span class="state" id="tState">BUSQUEDA</span></span></div>
+      <div class="row"><span>Rol (F7)</span><span id="tRole">ATACANTE</span></div>
+      <div class="row"><span>Ángulo del balón (F1)</span><span id="tBall">sin señal</span></div>
+      <div class="row"><span>Distancia estimada</span><span id="tDist">sin señal</span></div>
+      <div class="row"><span>Rumbo estimado (F2)</span><span id="tHead">0.0&deg;</span></div>
+      <div class="row"><span>Error de rumbo</span><span id="tErr">0.0&deg;</span></div>
+      <div class="row"><span>Salida PID (F5)</span><span id="tPid">0.00</span></div>
+      <div class="row"><span>Rueda izq. / der.</span><span id="tWheel">0.00 / 0.00</span></div>
+    </div>
+
+    <div class="panel">
+      <h2>Anillo infrarrojo · 8 x TSSP58038</h2>
+      <div class="bars" id="bars"></div>
+      <div class="blab">
+        <span>S0</span><span>S1</span><span>S2</span><span>S3</span>
+        <span>S4</span><span>S5</span><span>S6</span><span>S7</span>
+      </div>
+      <p class="note">Intensidad normalizada con 5 % de ruido. En rojo, los receptores por encima del umbral. El ángulo se obtiene por centroide ponderado, no por selección del máximo.</p>
+    </div>
+
+    <div class="panel">
+      <h2>Métricas · protocolo sección 7.3</h2>
+      <table class="m">
+        <thead><tr><th>Métrica</th><th style="text-align:right">SoccerBot</th><th style="text-align:right">Línea base</th></tr></thead>
+        <tbody>
+          <tr><td>Tiempo de captura</td><td class="v" id="mCapA">-</td><td class="v" id="mCapB">-</td></tr>
+          <tr><td>Error lateral RMS</td><td class="v" id="mRmsA">-</td><td class="v" id="mRmsB">-</td></tr>
+          <tr><td>Tasa de autogol</td><td class="v" id="mOwnA">-</td><td class="v" id="mOwnB">-</td></tr>
+          <tr><td>Goles</td><td class="v" id="mGolA">0</td><td class="v" id="mGolB">0</td></tr>
+        </tbody>
+      </table>
+      <table class="m" style="margin-top:10px">
+        <tbody>
+          <tr><td>Ciclos de control ejecutados</td><td class="v" id="mCyc">0</td></tr>
+          <tr><td>Pérdidas de plazo a 100 Hz</td><td class="v good" id="mMiss">0</td></tr>
+          <tr><td>Tiempo de partido</td><td class="v" id="mTime">0:00</td></tr>
+          <tr><td>Contactos con el balón</td><td class="v" id="mCon">0</td></tr>
+          <tr><td>Reposiciones del árbitro</td><td class="v" id="mRep">0</td></tr>
+        </tbody>
+      </table>
+      <p class="note">El lazo de control corre a paso fijo de 10 ms en tiempo de simulación, con independencia de la tasa de refresco del navegador.</p>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+/* ====================== Parámetros físicos ====================== */
+const FIELD_W = 1.82, FIELD_H = 1.21;      // campo RoboCupJunior, metros
+const GOAL_W  = 0.45;                      // ancho de portería
+const R_ROBOT = 0.110;                     // envolvente 220 mm de diámetro
+const R_BALL  = 0.037;                     // balón reglamentario
+const WHEELBASE = 0.16;                    // separación entre ruedas
+const V_MAX   = 0.50;                      // m/s, motor N20 con reductora bajo carga
+const DT      = 0.01;                      // 100 Hz, período de task_motion
+
+/* Ley de control. Declarados como variables y no como constantes para que el
+   barrido de parámetros de la sección 7.3 pueda ejecutarse desde la consola
+   sin recompilar, que es el propósito del gemelo digital. */
+let KP = 2.6, KI = 0.9, KD = 0.10;
+let U_MAX = 3.2;                           // saturación de la salida del PID
+let GAMMA = 1.45, D0 = 0.38;               // aproximación curva, valores del barrido
+let D_NEAR = 0.26, ALIGN_TOL = 0.20;
+const IR_THRESHOLD = 0.40;
+const IR_K = 0.30;        // constante de atenuación del modelo de intensidad
+const RING_GAIN = 1.5;    // ganancia de la suma vectorial del anillo de 8
+
+/* Ángulos del anillo, desplazado 22.5 grados como en el diseño */
+const RING = [];
+for (let i = 0; i < 8; i++) RING.push(i * Math.PI / 4 + Math.PI / 8);
+
+/* ====================== Utilidades ====================== */
+const wrapPi = a => { while (a >  Math.PI) a -= 2*Math.PI;
+                      while (a < -Math.PI) a += 2*Math.PI; return a; };
+const clamp  = (v,a,b) => v < a ? a : (v > b ? b : v);
+const sgn    = v => v < 0 ? -1 : 1;
+let seed = 12345;
+const rnd = () => { seed = (seed*1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+const noise = s => (rnd()-0.5) * 2 * s;
+
+/* ====================== Estado del mundo ====================== */
+let ball, robots, follow, running = true, curved = true, speedMul = 1, showRays = false;
+let autoFollow = false;
+let simTime = 0, cycles = 0, misses = 0, acc = 0;
+let ballIdle = 0, reposiciones = 0;
+
+const stats = {
+  A:{cap:[], rms:0, rmsN:0, contacts:0, own:0, goals:0, captured:false},
+  B:{cap:[], rms:0, rmsN:0, contacts:0, own:0, goals:0, captured:false}
+};
+
+function makeRobot(id, team, x, y, th){
+  return {
+    id, team, x, y, th,
+    vL:0, vR:0,
+    hEst:th, gyroBias: noise(0.02),
+    iTerm:0, ePrev:0, u:0,
+    fsm:"BUSQUEDA", role:"ATACANTE",
+    s:new Array(8).fill(0), thBal:null, dBal:null,
+    stuck:0, lastX:x, lastY:y
+  };
+}
+
+/* Equipo A ataca hacia la derecha, equipo B hacia la izquierda */
+const goalX = t => t === "A" ? FIELD_W/2 : -FIELD_W/2;
+const ownX  = t => t === "A" ? -FIELD_W/2 : FIELD_W/2;
+
+function kickoff(){
+  /* Protocolo de la seccion 7.3: posicion inicial aleatoria en cada saque.
+     El balon se repone en el punto neutral y los robots se distribuyen en su
+     propio campo con orientacion arbitraria, de modo que el tiempo de captura
+     promedie sobre geometrias de aproximacion distintas y no sobre una sola. */
+  ball = {x:0, y:0, vx:0, vy:0};
+  const px = () => 0.22 + rnd()*0.55;          // distancia al centro
+  const py = () => (rnd()-0.5) * (FIELD_H - 3*R_ROBOT);
+  robots = [
+    makeRobot(0,"A", -px(), py(), rnd()*2*Math.PI),
+    makeRobot(1,"A", -px(), py(), rnd()*2*Math.PI),
+    makeRobot(2,"B",  px(), py(), rnd()*2*Math.PI),
+    makeRobot(3,"B",  px(), py(), rnd()*2*Math.PI)
+  ];
+  if (follow === undefined) follow = 0;
+  stats.A.captured = false; stats.B.captured = false;
+  kickTime = simTime;
+}
+let kickTime = 0;
+
+function resetAll(){
+  simTime = 0; cycles = 0; misses = 0; acc = 0; kickTime = 0;
+  ballIdle = 0; reposiciones = 0;
+  for (const k of ["A","B"]){
+    Object.assign(stats[k], {cap:[], rms:0, rmsN:0, contacts:0, own:0, goals:0, captured:false});
+  }
+  follow = 0;
+  kickoff();
+}
+
+/* ====================== Percepción ====================== */
+
+/* F1: anillo infrarrojo. Cada receptor entrega intensidad decreciente con la
+   distancia y con el coseno del ángulo relativo. Se añade 5 % de ruido. */
+function readRing(r){
+  const dx = ball.x - r.x, dy = ball.y - r.y;
+  const d = Math.hypot(dx, dy);
+  const bearing = wrapPi(Math.atan2(dy, dx) - r.th);
+  const atten = IR_K / (IR_K + d*d);
+  for (let i = 0; i < 8; i++){
+    const lobe = Math.cos(wrapPi(bearing - RING[i]));
+    let v = lobe > 0 ? Math.pow(lobe, 3) * atten : 0;
+    v = clamp(v + noise(0.05*Math.max(v,0.05)), 0, 1);
+    r.s[i] = v;
+  }
+  /* Centroide angular ponderado por intensidad */
+  let sx = 0, sy = 0, tot = 0;
+  for (let i = 0; i < 8; i++){ sx += r.s[i]*Math.cos(RING[i]); sy += r.s[i]*Math.sin(RING[i]); tot += r.s[i]; }
+  const mag = Math.hypot(sx, sy);
+  if (Math.max(...r.s) < IR_THRESHOLD*0.35){ r.thBal = null; r.dBal = null; return; }
+  r.thBal = Math.atan2(sy, sx);
+  /* La magnitud del vector resultante es un estimador monótono de proximidad.
+     Para un anillo de ocho receptores con lóbulo cos^3, la suma vectorial vale
+     RING_GAIN veces la atenuación, con RING_GAIN = 1.5 constante en distancia y
+     en ángulo. Invirtiendo el modelo de atenuación se recupera la distancia. */
+  const attEst = mag / RING_GAIN;
+  r.dBal = clamp(Math.sqrt(Math.max(IR_K/Math.max(attEst,1e-4) - IR_K, 0)), 0.02, 3);
+}
+
+/* F2: fusión inercial y magnética con filtro complementario */
+function updateHeading(r, omegaTrue){
+  const gyro = omegaTrue + r.gyroBias + noise(0.01);
+  const mag  = wrapPi(r.th + noise(0.10));
+  const pred = r.hEst + gyro*DT;
+  const a = 0.98;
+  r.hEst = wrapPi(a*pred + (1-a)*(pred + wrapPi(mag - pred)));
+}
+
+/* ====================== Control ====================== */
+
+/* F5: PID de rumbo con anti-windup por saturación condicional */
+function pid(r, e){
+  const p = KP*e;
+  const dTerm = KD*(e - r.ePrev)/DT;
+  let cand = p + KI*(r.iTerm + e*DT) + dTerm;
+  if (Math.abs(cand) < U_MAX) r.iTerm += e*DT;    // congela la integración al saturar
+  let u = p + KI*r.iTerm + dTerm;
+  r.ePrev = e;
+  r.u = clamp(u, -U_MAX, U_MAX);
+  return r.u;
+}
+
+/* F6: aproximación curva. El objetivo se desplaza lateralmente respecto al
+   balón y el desplazamiento decae al acercarse. */
+function approachHeading(r){
+  const bearing = Math.atan2(ball.y - r.y, ball.x - r.x);
+  /* El equipo B es la línea base: siempre aproximación directa al balón */
+  const useCurved = (r.team === "A") ? curved : false;
+  if (!useCurved) return bearing;
+
+  const gx = goalX(r.team);
+  const toGoalFromBall = Math.atan2(0 - ball.y, gx - ball.x);
+  /* Desalineación: 0 si el robot ya está detrás del balón respecto a la
+     portería rival, +-pi si está del lado equivocado. */
+  const misalign = wrapPi(bearing - toGoalFromBall);
+  const d = r.dBal !== null ? r.dBal : Math.hypot(ball.x-r.x, ball.y-r.y);
+  /* Lejos del balón el arco es amplio; al aproximarse ya alineado, converge.
+     El giro se acota a +-90 grados: sin esa cota, una desalineación cercana a pi
+     multiplicada por gamma produce un objetivo que apunta en dirección opuesta
+     al balón, y el robot orbita a radio creciente sin llegar nunca a tocarlo. */
+  const swing = clamp(GAMMA * misalign * (1 - Math.exp(-d/D0)), -Math.PI/2, Math.PI/2);
+  return wrapPi(bearing + swing);
+}
+
+/* F7: asignación de rol por proximidad, equivalente a la negociación ESP-NOW */
+function assignRoles(){
+  for (const t of ["A","B"]){
+    const team = robots.filter(r => r.team === t);
+    let best = team[0], bd = 1e9;
+    for (const r of team){
+      const d = Math.hypot(ball.x-r.x, ball.y-r.y);
+      if (d < bd){ bd = d; best = r; }
+    }
+    for (const r of team) r.role = (r === best) ? "ATACANTE" : "DEFENSOR";
+  }
+}
+
+/* F8 y F9: máquina de estados y supervisión */
+function controller(r){
+  readRing(r);
+  const d = r.dBal;
+  const gx = goalX(r.team), ox = ownX(r.team);
+
+  /* Supervisión: detección de bloqueo. Se compara el desplazamiento real con el
+     que la consigna de velocidad debería haber producido. Un umbral absoluto no
+     sirve: un robot anclado contra una esquina gira sobre sí mismo y produce
+     micro-desplazamientos que reinician el contador, de modo que nunca alcanza
+     el estado de recuperación. El criterio correcto es "ordeno avanzar y no
+     avanzo", no "no me muevo". */
+  const moved = Math.hypot(r.x - r.lastX, r.y - r.lastY);
+  r.lastX = r.x; r.lastY = r.y;
+  const esperado = Math.abs((r.vL + r.vR)/2) * DT;
+  r.stuck = (esperado > 1e-4 && moved < 0.25*esperado) ? r.stuck + 1 : 0;
+
+  let target, speed;
+
+  if (r.stuck > 140){
+    r.fsm = "RECUPERACION";
+    target = wrapPi(r.hEst + Math.PI);
+    speed = -0.55*V_MAX;
+    if (r.stuck > 220) r.stuck = 0;
+  }
+  else if (r.role === "DEFENSOR"){
+    r.fsm = "DEFENSA";
+    const px = ox + (ball.x - ox)*0.30;
+    const py = ball.y*0.35;
+    target = Math.atan2(py - r.y, px - r.x);
+    speed = clamp(Math.hypot(px-r.x, py-r.y)*1.6, 0, 0.75)*V_MAX;
+  }
+  else if (d === null || Math.max(...r.s) < IR_THRESHOLD*0.35){
+    r.fsm = "BUSQUEDA";
+    target = wrapPi(r.hEst + 0.9);
+    speed = 0.10*V_MAX;
+  }
+  else if (d > D_NEAR){
+    r.fsm = "APROXIMACION";
+    target = approachHeading(r);
+    speed = V_MAX;
+  }
+  else {
+    const goalDir = Math.atan2(0 - r.y, gx - r.x);
+    const err = Math.abs(wrapPi(goalDir - r.hEst));
+    if (err > ALIGN_TOL){
+      r.fsm = "ALINEACION";
+      target = goalDir;
+      speed = 0.35*V_MAX;
+    } else {
+      r.fsm = "EMPUJE";
+      target = goalDir;
+      speed = V_MAX;
+    }
+  }
+
+  const e = wrapPi(target - r.hEst);
+  const u = pid(r, e);
+  r.vL = clamp(speed - u*WHEELBASE/2, -V_MAX, V_MAX);
+  r.vR = clamp(speed + u*WHEELBASE/2, -V_MAX, V_MAX);
+  r.tgt = target; r.err = e;
+}
+
+/* ====================== Integración física ====================== */
+function step(){
+  assignRoles();
+
+  for (const r of robots){
+    controller(r);
+    const v = (r.vL + r.vR)/2;
+    const w = (r.vR - r.vL)/WHEELBASE;
+    r.x += v*Math.cos(r.th)*DT;
+    r.y += v*Math.sin(r.th)*DT;
+    r.th = wrapPi(r.th + w*DT);
+    updateHeading(r, w);
+
+    /* Muros */
+    r.x = clamp(r.x, -FIELD_W/2 + R_ROBOT, FIELD_W/2 - R_ROBOT);
+    r.y = clamp(r.y, -FIELD_H/2 + R_ROBOT, FIELD_H/2 - R_ROBOT);
+  }
+
+  /* Colisión entre robots */
+  for (let i = 0; i < robots.length; i++)
+    for (let j = i+1; j < robots.length; j++){
+      const a = robots[i], b = robots[j];
+      const dx = b.x-a.x, dy = b.y-a.y, d = Math.hypot(dx,dy);
+      if (d < 2*R_ROBOT && d > 1e-6){
+        const push = (2*R_ROBOT - d)/2, nx = dx/d, ny = dy/d;
+        a.x -= nx*push; a.y -= ny*push; b.x += nx*push; b.y += ny*push;
+      }
+    }
+
+  /* Contacto con el balón */
+  for (const r of robots){
+    const dx = ball.x-r.x, dy = ball.y-r.y, d = Math.hypot(dx,dy);
+    if (d >= R_ROBOT + R_BALL || d <= 1e-6){ r.touching = false; continue; }
+    {
+      const nx = dx/d, ny = dy/d;
+      const v = (r.vL + r.vR)/2;
+      const vrx = v*Math.cos(r.th), vry = v*Math.sin(r.th);
+      const along = vrx*nx + vry*ny;
+      /* Empuje inelástico: el robot arrastra el balón hasta igualar su propia
+         velocidad a lo largo de la normal, con un pequeño rebote elástico. No
+         se suma impulso en cada paso: sin este límite el balón se aceleraría
+         indefinidamente mientras durase el solapamiento. */
+      const vbn = ball.vx*nx + ball.vy*ny;
+      if (along > vbn){
+        const dv = (along - vbn)*1.15;
+        ball.vx += nx*dv; ball.vy += ny*dv;
+      }
+      if (along > 0){
+        const S = stats[r.team];
+        /* Un toque cuenta una sola vez, no en cada paso de fisica mientras dura
+           el solapamiento. Sin esta condicion el denominador de la tasa de
+           autogol quedaria inflado y la metrica perderia sentido. */
+        const nuevoToque = !r.touching;
+        r.touching = true;
+        if (nuevoToque) S.contacts++;
+
+        /* Autogol: el impulso de ESTE robot apunta hacia su propia porteria.
+           Se mide la direccion del empuje aplicado, no la velocidad total del
+           balon, que arrastra inercia de contactos previos. Se cuenta cuando
+           el empuje cae dentro de un cono de 60 grados hacia la porteria propia. */
+        const ogx = ownX(r.team) - ball.x, ogy = 0 - ball.y;
+        const ogL = Math.hypot(ogx, ogy) || 1;
+        if (nuevoToque && (nx*ogx + ny*ogy)/ogL > 0.5) S.own++;
+
+        /* Error lateral: desviacion perpendicular respecto a la linea ideal de
+           ataque, medida en el instante del contacto, que es cuando determina
+           la direccion del disparo. */
+        const ax = goalX(r.team) - ball.x, ay = 0 - ball.y;
+        const aL = Math.hypot(ax, ay) || 1;
+        const lat = Math.abs(((r.x-ball.x)*ay - (r.y-ball.y)*ax) / aL);
+        /* Solo se contabilizan los golpeos deliberados del atacante, es decir
+           los realizados en alineacion o empuje. Los roces incidentales durante
+           la aproximacion o la defensa no forman parte de la trayectoria de
+           aproximacion y contaminarian la metrica. */
+        if (nuevoToque && (r.fsm === "ALINEACION" || r.fsm === "EMPUJE")){
+          S.rms += lat*lat; S.rmsN++;
+        }
+
+        if (!S.captured){
+          S.captured = true;
+          S.cap.push(simTime - kickTime);
+        }
+      }
+      const ov = R_ROBOT + R_BALL - d;
+      ball.x += nx*ov; ball.y += ny*ov;
+    }
+  }
+
+  /* Balón: fricción e integración */
+  ball.vx *= 0.995; ball.vy *= 0.995;
+  ball.x += ball.vx*DT; ball.y += ball.vy*DT;
+
+  /* Arbitraje automático: regla de falta de progreso. Si el balón permanece
+     inmóvil cuatro segundos, típicamente atrapado contra un muro o en una
+     esquina donde ningún robot puede aplicarle empuje útil, se repone en el
+     punto neutral. Es la misma regla que aplica el árbitro de RoboCupJunior y
+     la que implementa SoccerSim de forma autónoma. */
+  if (Math.hypot(ball.vx, ball.vy) < 0.030) ballIdle += DT; else ballIdle = 0;
+  if (ballIdle > 4.0){
+    ballIdle = 0; reposiciones++;
+    ball.x = 0; ball.y = 0; ball.vx = 0; ball.vy = 0;
+    for (const r of robots) r.touching = false;
+  }
+
+  /* Rebote contra muros. Por debajo de 5 cm/s la componente normal se anula en
+     lugar de rebotar: de lo contrario el balón queda vibrando indefinidamente
+     contra la pared con velocidad suficiente para que el árbitro nunca lo
+     considere inmóvil, y la regla de falta de progreso no llega a aplicarse. */
+  if (Math.abs(ball.y) > FIELD_H/2 - R_BALL){
+    ball.y = clamp(ball.y, -FIELD_H/2 + R_BALL, FIELD_H/2 - R_BALL);
+    ball.vy = Math.abs(ball.vy) < 0.05 ? 0 : ball.vy * -0.55;
+  }
+  if (Math.abs(ball.x) > FIELD_W/2 - R_BALL){
+    if (Math.abs(ball.y) < GOAL_W/2){
+      stats[ball.x > 0 ? "A" : "B"].goals++;
+      kickoff();
+      return;
+    }
+    ball.x = clamp(ball.x, -FIELD_W/2 + R_BALL, FIELD_W/2 - R_BALL);
+    ball.vx = Math.abs(ball.vx) < 0.05 ? 0 : ball.vx * -0.55;
+  }
+
+  simTime += DT;
+  cycles++;
+}
+
+/* ====================== Dibujo ====================== */
+const cv = document.getElementById("cv"), cx = cv.getContext("2d");
+const PAD = 26;
+const SC  = (cv.width - 2*PAD) / FIELD_W;
+const PX  = x => cv.width/2  + x*SC;
+const PY  = y => cv.height/2 + y*SC;
+
+function draw(){
+  cx.clearRect(0,0,cv.width,cv.height);
+
+  /* Campo */
+  cx.fillStyle = "#123a22";
+  cx.fillRect(PX(-FIELD_W/2), PY(-FIELD_H/2), FIELD_W*SC, FIELD_H*SC);
+  cx.strokeStyle = "rgba(255,255,255,.55)"; cx.lineWidth = 2;
+  cx.strokeRect(PX(-FIELD_W/2), PY(-FIELD_H/2), FIELD_W*SC, FIELD_H*SC);
+  cx.beginPath(); cx.moveTo(PX(0), PY(-FIELD_H/2)); cx.lineTo(PX(0), PY(FIELD_H/2)); cx.stroke();
+  cx.beginPath(); cx.arc(PX(0), PY(0), 0.18*SC, 0, 7); cx.stroke();
+
+  /* Porterías */
+  cx.lineWidth = 6;
+  cx.strokeStyle = "#c0504d";
+  cx.beginPath(); cx.moveTo(PX(-FIELD_W/2), PY(-GOAL_W/2)); cx.lineTo(PX(-FIELD_W/2), PY(GOAL_W/2)); cx.stroke();
+  cx.strokeStyle = "#4a90d9";
+  cx.beginPath(); cx.moveTo(PX(FIELD_W/2), PY(-GOAL_W/2)); cx.lineTo(PX(FIELD_W/2), PY(GOAL_W/2)); cx.stroke();
+
+  /* Anillo IR del robot seguido */
+  const fr = robots[follow];
+  if (showRays && fr){
+    for (let i = 0; i < 8; i++){
+      const ang = fr.th + RING[i], len = (0.06 + fr.s[i]*0.34)*SC;
+      cx.strokeStyle = fr.s[i] > IR_THRESHOLD ? "rgba(192,80,77,.9)" : "rgba(140,170,200,.35)";
+      cx.lineWidth = 2;
+      cx.beginPath(); cx.moveTo(PX(fr.x), PY(fr.y));
+      cx.lineTo(PX(fr.x)+Math.cos(ang)*len, PY(fr.y)+Math.sin(ang)*len); cx.stroke();
+    }
+    if (fr.thBal !== null){
+      cx.strokeStyle = "#ffe08a"; cx.lineWidth = 2.5;
+      const ang = fr.th + fr.thBal;
+      cx.beginPath(); cx.moveTo(PX(fr.x), PY(fr.y));
+      cx.lineTo(PX(fr.x)+Math.cos(ang)*0.42*SC, PY(fr.y)+Math.sin(ang)*0.42*SC); cx.stroke();
+    }
+  }
+
+  /* Robots */
+  for (const r of robots){
+    const col = r.team === "A" ? "#4a90d9" : "#c0504d";
+    cx.beginPath(); cx.arc(PX(r.x), PY(r.y), R_ROBOT*SC, 0, 7);
+    cx.fillStyle = col; cx.fill();
+    if (r === robots[follow]){ cx.strokeStyle = "#fff"; cx.lineWidth = 3; cx.stroke(); }
+    else { cx.strokeStyle = "rgba(0,0,0,.35)"; cx.lineWidth = 2; cx.stroke(); }
+    /* Placa cóncava frontal */
+    cx.strokeStyle = "rgba(255,255,255,.85)"; cx.lineWidth = 4;
+    cx.beginPath(); cx.arc(PX(r.x), PY(r.y), R_ROBOT*SC*0.92, r.th-0.55, r.th+0.55); cx.stroke();
+    if (r.role === "DEFENSOR"){
+      cx.fillStyle = "rgba(255,255,255,.9)"; cx.font = "bold 10px Helvetica";
+      cx.textAlign = "center"; cx.fillText("D", PX(r.x), PY(r.y)+4);
+    }
+  }
+
+  /* Balón */
+  cx.beginPath(); cx.arc(PX(ball.x), PY(ball.y), R_BALL*SC, 0, 7);
+  cx.fillStyle = "#ffb400"; cx.fill();
+  cx.strokeStyle = "rgba(0,0,0,.4)"; cx.lineWidth = 1.5; cx.stroke();
+  cx.beginPath(); cx.arc(PX(ball.x), PY(ball.y), R_BALL*SC*1.9, 0, 7);
+  cx.strokeStyle = "rgba(255,180,0,.28)"; cx.lineWidth = 2; cx.stroke();
+}
+
+/* ====================== Panel ====================== */
+const $ = id => document.getElementById(id);
+const barEls = [];
+for (let i = 0; i < 8; i++){
+  const b = document.createElement("div"); b.className = "bar"; b.style.height = "2px";
+  $("bars").appendChild(b); barEls.push(b);
+}
+
+function fmtT(t){
+  const m = Math.floor(t/60), s = Math.floor(t%60);
+  return m + ":" + String(s).padStart(2,"0");
+}
+function avg(a){ return a.length ? a.reduce((x,y)=>x+y,0)/a.length : null; }
+
+function updatePanel(){
+  if (autoFollow){
+    const i = robots.findIndex(r => r.team === "A" && r.role === "ATACANTE");
+    if (i >= 0) follow = i;
+  }
+  const r = robots[follow];
+  $("tState").textContent = r.fsm;
+  $("tRole").textContent  = r.role;
+  $("tBall").textContent  = r.thBal === null ? "sin señal" : (r.thBal*180/Math.PI).toFixed(1) + "°";
+  $("tDist").textContent  = r.dBal === null ? "sin señal" : (r.dBal*100).toFixed(0) + " cm";
+  $("tHead").textContent  = (r.hEst*180/Math.PI).toFixed(1) + "°";
+  $("tErr").textContent   = ((r.err||0)*180/Math.PI).toFixed(1) + "°";
+  $("tPid").textContent   = (r.u||0).toFixed(2);
+  $("tWheel").textContent = r.vL.toFixed(2) + " / " + r.vR.toFixed(2);
+
+  for (let i = 0; i < 8; i++){
+    barEls[i].style.height = Math.max(2, r.s[i]*72) + "px";
+    barEls[i].className = "bar" + (r.s[i] > IR_THRESHOLD ? " hot" : "");
+  }
+
+  for (const [k,sfx] of [["A","A"],["B","B"]]){
+    const S = stats[k];
+    const c = avg(S.cap);
+    $("mCap"+sfx).textContent = c === null ? "-" : c.toFixed(1) + " s";
+    $("mRms"+sfx).textContent = S.rmsN ? (Math.sqrt(S.rms/S.rmsN)*100).toFixed(1) + " cm" : "-";
+    const own = S.contacts ? (100*S.own/S.contacts) : null;
+    const el = $("mOwn"+sfx);
+    el.textContent = own === null ? "-" : own.toFixed(1) + " %";
+    el.className = "v " + (own === null ? "" : (own < 5 ? "good" : "bad"));
+    $("mGol"+sfx).textContent = S.goals;
+  }
+
+  $("mCyc").textContent  = cycles.toLocaleString("es");
+  $("mMiss").textContent = misses;
+  $("mTime").textContent = fmtT(simTime);
+  $("mCon").textContent  = stats.A.contacts + stats.B.contacts;
+  $("mRep").textContent  = reposiciones;
+}
+
+/* ====================== Bucle ====================== */
+let last = performance.now();
+function loop(now){
+  const real = Math.min((now - last)/1000, 0.1);
+  last = now;
+  if (running){
+    acc += real*speedMul;
+    let n = 0;
+    while (acc >= DT && n < 400){ step(); acc -= DT; n++; }
+    if (acc >= DT) { misses += Math.floor(acc/DT); acc = 0; }  // presupuesto excedido
+  }
+  draw(); updatePanel();
+  requestAnimationFrame(loop);
+}
+
+/* ====================== Controles ====================== */
+$("bPlay").onclick = e => { running = !running; e.target.textContent = running ? "Pausar" : "Reanudar"; };
+$("bReset").onclick = () => resetAll();
+$("bApp").onclick = e => {
+  curved = !curved;
+  e.target.textContent = "Aproximación: " + (curved ? "CURVA" : "DIRECTA");
+  e.target.className = curved ? "on" : "";
+};
+$("bSpeed").onclick = e => {
+  speedMul = speedMul === 1 ? 2 : (speedMul === 2 ? 4 : 1);
+  e.target.textContent = "Velocidad x" + speedMul;
+};
+$("bRays").onclick = e => {
+  showRays = !showRays;
+  e.target.className = showRays ? "on" : "ghost";
+};
+$("bFollow").onclick = e => {
+  autoFollow = !autoFollow;
+  e.target.className = autoFollow ? "on" : "ghost";
+};
+cv.onclick = ev => {
+  const rect = cv.getBoundingClientRect();
+  const mx = (ev.clientX - rect.left) * (cv.width/rect.width);
+  const my = (ev.clientY - rect.top)  * (cv.height/rect.height);
+  let best = follow, bd = 1e9;
+  robots.forEach((r,i) => {
+    const d = Math.hypot(PX(r.x)-mx, PY(r.y)-my);
+    if (d < bd){ bd = d; best = i; }
+  });
+  if (bd < 60) follow = best;
+};
+
+resetAll();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

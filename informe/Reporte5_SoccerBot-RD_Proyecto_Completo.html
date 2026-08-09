@@ -998,31 +998,85 @@ que se muestra en el material audiovisual y los enlaces a los repositorios que p
 
 <div class="callout">
   <strong>Qué se demuestra y con qué alcance.</strong> El sistema de este proyecto es el <strong>gemelo digital
-  de SoccerBot RD sobre Webots</strong>: un robot en simulación, no un prototipo físico. El alcance, declarado
-  desde el Reporte 4, es de diseño y simulación sin construcción. La demostración se apoya en material en línea
-  del entorno de competencia sobre el que se construye el gemelo digital. Conviene precisar qué muestra ese
-  material y qué no: <strong>los videos enlazados muestran el entorno SoccerSim / Roboliga Virtual en
-  funcionamiento, no el controlador de SoccerBot RD</strong>. Documentan la plataforma, la física, el arbitraje
-  automático y la dinámica de partido que el modelo de la sección 7 asume como dadas. Los resultados numéricos
-  de la sección 7.3 provienen de la ejecución del modelo propio y se reportan allí, no en estos videos.
+  de SoccerBot RD</strong>: un robot en simulación, no un prototipo físico. El alcance, declarado desde el
+  Reporte 4, es de diseño y simulación sin construcción, de modo que el gemelo digital no sustituye al sistema:
+  <em>es</em> el sistema. Está publicado y accesible de forma permanente en la dirección siguiente, sin
+  instalación ni descarga, y ejecuta los mismos algoritmos descritos en la sección 6 sobre el modelo sensorial
+  con ruido de la sección 7. Cualquier evaluador puede abrirlo y reproducir por sí mismo las cifras de la
+  sección 7.3.
 </div>
 
 <div class="demo-box">
-  <div class="lbl">Demostración principal del sistema</div>
-  <div class="link">https://www.youtube.com/watch?v=2mApsVk3mqA</div>
+  <div class="lbl">Sistema en ejecución · acceso directo</div>
+  <div class="link">https://criscarr26.github.io/soccerbot-rd/simulador/</div>
   <p style="margin:10px 0 0; font-size:9pt; color:#6b7280; text-align:left;">
-    <em>Roboliga Virtual 2023: Fútbol de robots en Webots R2023a.</em> Partidos completos de la categoría
-    Soccer sobre el entorno SoccerSim, que es el mismo simulador y el mismo mundo de competencia en que se
-    inserta el modelo PROTO de SoccerBot RD descrito en la sección 7.2.
+    El simulador de SoccerBot RD, ejecutándose en el navegador sin instalación ni descarga. Es el sistema del
+    que proceden todas las cifras de la sección 7.3, y puede volver a ejecutarse para reproducirlas. Los
+    controles permiten alternar entre aproximación curva y directa, visualizar el anillo infrarrojo, seguir la
+    telemetría del atacante y acelerar el partido hasta cuatro veces.
   </p>
 </div>
 
-<h3>8.1 Material de demostración y guía de observación</h3>
+<div class="demo-box" style="border-color:#2c4f7c;">
+  <div class="lbl" style="color:#2c4f7c;">Código fuente y documentación</div>
+  <div class="link">https://github.com/Criscarr26/soccerbot-rd</div>
+  <p style="margin:10px 0 0; font-size:9pt; color:#6b7280; text-align:left;">
+    Repositorio del proyecto: el simulador, este informe, el documento de diseño y los diagramas en resolución
+    original.
+  </p>
+</div>
 
-<p>Se seleccionaron tres videos que cubren ángulos complementarios: el entorno de competencia en operación, la
-construcción del modelo de un robot y la introducción a la herramienta. Para cada uno se indica qué observar y
-con qué sección de este documento se corresponde, de modo que el material funcione como evidencia y no como
-ilustración.</p>
+<h3>8.1 Recorrido de la demostración</h3>
+
+<p>La secuencia siguiente recorre el sistema en el mismo orden en que este documento lo describe, de modo que
+cada afirmación técnica quede respaldada por lo que ocurre en pantalla. Puede seguirse directamente sobre el
+enlace anterior.</p>
+
+<table class="data">
+  <thead>
+    <tr><th style="width:22%">Acción</th><th style="width:38%">Qué se observa</th><th>Qué demuestra</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Abrir el enlace</td>
+      <td>Campo reglamentario de 1.82 por 1.21 m, dos robots azules de SoccerBot RD, dos rojos de la línea base y el balón emisor de infrarrojo</td>
+      <td>Entorno y alcance del sistema</td>
+    </tr>
+    <tr>
+      <td>Pulsar <em>Ver anillo IR</em> y <em>Seguir al atacante</em></td>
+      <td>Los ocho receptores dibujados sobre el chasis, en rojo los que superan el umbral, y las ocho intensidades en el panel lateral</td>
+      <td>Función F1 · centroide ponderado de la sección 6.3, que interpola entre receptores en lugar de saltar de 45 en 45 grados</td>
+    </tr>
+    <tr>
+      <td>Observar el panel de telemetría</td>
+      <td>Estado activo, rol asignado, ángulo y distancia estimados del balón, rumbo, error de rumbo, salida del PID y consignas de rueda antisimétricas</td>
+      <td>Funciones F2, F5 y F8 · máquina de estados y lazo de regulación de las secciones 6.4 y 6.6</td>
+    </tr>
+    <tr>
+      <td>Pulsar <em>Aproximación: CURVA</em> para pasar a <em>DIRECTA</em></td>
+      <td>El robot se dirige en línea recta al balón, lo alcanza por el lado equivocado y lo empuja hacia su propia portería. La tasa de autogol del panel sube</td>
+      <td>Justificación empírica de la ley de la sección 6.5 · es la ablación controlada que produce el contraste de 13.16 % frente a 2.40 %</td>
+    </tr>
+    <tr>
+      <td>Volver a <em>CURVA</em></td>
+      <td>La trayectoria describe un arco y el robot llega por detrás del balón, ya alineado con la portería rival</td>
+      <td>Aproximación curva en operación</td>
+    </tr>
+    <tr>
+      <td>Subir a <em>Velocidad x4</em> y dejar correr</td>
+      <td>Acumulación de las cinco métricas y del contador de reposiciones del árbitro</td>
+      <td>Protocolo de validación de la sección 7.3, reproducible por el evaluador</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3>8.2 Material complementario del entorno de competencia</h3>
+
+<p>Se añaden tres videos que cubren ángulos que el simulador propio no muestra: el entorno de competencia
+oficial en operación, la construcción del modelo de un robot en Webots y la introducción a la herramienta.
+Documentan la plataforma y la dinámica de partido que el modelo de la sección 7 toma como referencia.
+Conviene precisar qué muestran y qué no: <strong>corresponden a SoccerSim y Roboliga Virtual, no al controlador
+de SoccerBot RD</strong>, cuya demostración es la del apartado anterior.</p>
 
 <table class="data">
   <thead>
@@ -1068,17 +1122,18 @@ ilustración.</p>
   argumento textual.
 </div>
 
-<h3>8.2 Repositorios y recursos del proyecto</h3>
+<h3>8.3 Repositorios y recursos del proyecto</h3>
 
 <table class="data">
   <thead>
-    <tr><th style="width:30%">Recurso</th><th style="width:40%">Enlace</th><th>Contenido</th></tr>
+    <tr><th style="width:26%">Recurso</th><th style="width:42%">Enlace</th><th>Contenido</th></tr>
   </thead>
   <tbody>
-    <tr><td>Diseño del robot</td><td>github.com/Criscarr26/soccerbot-rd</td><td>Documento de diseño en Markdown, diagramas en resolución original y el código fuente que los genera</td></tr>
+    <tr><td><strong>Sistema en ejecución</strong></td><td><strong>criscarr26.github.io/soccerbot-rd/simulador/</strong></td><td>Simulador de SoccerBot RD, ejecutable en el navegador</td></tr>
+    <tr><td>Repositorio del proyecto</td><td>github.com/Criscarr26/soccerbot-rd</td><td>Simulador, este informe, documento de diseño y diagramas en resolución original</td></tr>
     <tr><td>Modelado y simulación</td><td>github.com/Criscarr26/robotica-ludica-simulacion</td><td>Estudio del entorno SoccerSim y referencias del modelado en Webots</td></tr>
-    <tr><td>Demostración del sistema</td><td>youtube.com/watch?v=2mApsVk3mqA</td><td>Entorno SoccerSim / Roboliga Virtual en operación</td></tr>
-    <tr><td>Código del entorno base</td><td>github.com/GIRA/rcj-soccer-sim</td><td>Simulador de fútbol RoboCupJunior sobre el que se apoya el gemelo digital</td></tr>
+    <tr><td>Entorno de competencia</td><td>youtube.com/watch?v=2mApsVk3mqA</td><td>Roboliga Virtual 2023 · SoccerSim en operación</td></tr>
+    <tr><td>Código del entorno base</td><td>github.com/GIRA/rcj-soccer-sim</td><td>Simulador de fútbol RoboCupJunior de referencia</td></tr>
     <tr><td>Documentación oficial</td><td>robocupjuniortc.github.io/rcj-soccersim/</td><td>Especificación del entorno y de la interfaz de controlador</td></tr>
     <tr><td>Competencia</td><td>virtual.roboliga.ar</td><td>Campeonato latinoamericano de Sumo, Fútbol Robótico y Rescate</td></tr>
   </tbody>
@@ -1188,8 +1243,10 @@ esperado.</p>
   es más notorio a bajas velocidades, precisamente el régimen del estado ALINEACIÓN.</li>
   <li><strong>Sintonización automática de γ y d₀</strong> mediante búsqueda evolutiva en el barrido headless,
   aprovechando que el costo marginal de una simulación adicional es prácticamente nulo.</li>
-  <li><strong>Publicación del PROTO y del controlador como recurso educativo abierto</strong>, para que centros
-  educativos dominicanos puedan iniciar equipos de competencia sin inversión inicial en hardware.</li>
+  <li><strong>Publicación como recurso educativo abierto.</strong> Parcialmente cumplido: el simulador y la
+  documentación están publicados y accesibles en <em>criscarr26.github.io/soccerbot-rd/simulador/</em>, de modo
+  que un centro educativo dominicano puede ya trabajar la estrategia sin inversión inicial en hardware. Queda
+  pendiente publicar el PROTO de Webots y una guía de aula que acompañe al recurso.</li>
 </ol>
 
 <!-- ================= 11 ================= -->
@@ -1295,21 +1352,40 @@ datos]. https://www.vishay.com/</p>
     <tr><td>R3</td><td>Modelado y simulación de robots del área</td><td>github.com/Criscarr26/robotica-ludica-simulacion</td></tr>
     <tr><td>R4</td><td>SoccerBot RD: diseño de robot de fútbol RoboCupJunior de bajo costo con gemelo digital en Webots</td><td>SoccerBot-RD_diseno.pdf · github.com/Criscarr26/soccerbot-rd</td></tr>
     <tr><td>R5</td><td>Entrega del proyecto completo y demostración del sistema</td><td>Este documento</td></tr>
-    <tr><td>Demo</td><td>Demostración del sistema: entorno SoccerSim / Roboliga Virtual en operación</td><td>youtube.com/watch?v=2mApsVk3mqA</td></tr>
+    <tr><td>Demo</td><td>Sistema en ejecución: simulador de SoccerBot RD en el navegador</td><td>criscarr26.github.io/soccerbot-rd/simulador/</td></tr>
   </tbody>
 </table>
 
 <!-- ================= ANEXO B ================= -->
 <h2>B. Anexo B · Instrucciones para reproducir la simulación</h2>
 
-<p>El entorno de la demostración es reproducible por cualquier evaluador con los pasos siguientes. No se requiere
-hardware ni licencia: Webots es software libre bajo Apache 2.0 y el simulador de fútbol es de código abierto.</p>
+<h3>B.1 Ejecutar el sistema de este proyecto</h3>
+
+<p>No requiere instalación, dependencias, servidor ni conexión permanente. Hay dos caminos:</p>
+
+<ol>
+  <li><strong>En línea:</strong> abrir <code>criscarr26.github.io/soccerbot-rd/simulador/</code> en cualquier
+  navegador. El partido arranca solo.</li>
+  <li><strong>En local:</strong> descargar <code>simulador/index.html</code> del repositorio y abrirlo con doble
+  clic.</li>
+</ol>
+
+<p>Los parámetros de control están declarados como variables y no como constantes, precisamente para que el
+barrido de la sección 7.3 pueda repetirse sin editar el archivo. Desde la consola del navegador pueden
+modificarse <code>KP</code>, <code>KI</code>, <code>KD</code>, <code>GAMMA</code>, <code>D0</code>,
+<code>D_NEAR</code> y <code>ALIGN_TOL</code>, y volver a ejecutar el protocolo con
+<code>resetAll()</code> y llamadas sucesivas a <code>step()</code>.</p>
+
+<h3>B.2 Ejecutar el entorno de competencia de referencia</h3>
+
+<p>Para contrastar con el simulador oficial de RoboCupJunior, sobre el que se define el modelo PROTO de la
+sección 7.2. No se requiere licencia: Webots es software libre bajo Apache 2.0 y el simulador de fútbol es de
+código abierto.</p>
 
 <ol>
   <li><strong>Instalar Webots R2023a o posterior</strong> desde cyberbotics.com. Disponible para Windows, macOS
   y Linux.</li>
-  <li><strong>Clonar el entorno de competencia</strong>, que es la base sobre la que se define el modelo de la
-  sección 7.2:
+  <li><strong>Clonar el entorno de competencia:</strong>
     <pre>git clone https://github.com/GIRA/rcj-soccer-sim.git
 cd rcj-soccer-sim</pre>
   </li>
@@ -1317,21 +1393,18 @@ cd rcj-soccer-sim</pre>
   <code>.wbt</code> incluido en la carpeta <code>worlds/</code> del repositorio.</li>
   <li><strong>Verificar que el intérprete de Python</strong> configurado en <em>Tools → Preferences → Python
   command</em> corresponde a una instalación de Python 3.9 o posterior.</li>
-  <li><strong>Ejecutar la simulación</strong> con el botón de reproducción. Se obtiene el partido que muestra el
-  video de la sección 8, con arbitraje automático y los controladores de ejemplo que este proyecto emplea como
-  línea base en la tabla de la sección 7.3.</li>
-  <li><strong>Para inspeccionar el modelo del robot</strong>, abrir el árbol de escena y recorrer la jerarquía de
-  nodos, que puede contrastarse directamente con la tabla de la sección 7.2.</li>
+  <li><strong>Ejecutar la simulación</strong> con el botón de reproducción, y contrastar la jerarquía del árbol
+  de escena con la tabla de la sección 7.2.</li>
 </ol>
 
 <div class="note">
   <strong>Nota sobre el estado del proyecto.</strong> El alcance declarado desde el Reporte 4 es de diseño y
-  simulación, sin construcción física. El repositorio
-  <em>github.com/Criscarr26/soccerbot-rd</em> contiene el documento de diseño, los diagramas en resolución
-  original y el código que los genera. El PROTO de SoccerBot RD y su controlador están especificados en las
-  secciones 6 y 7 de este documento con el detalle necesario para su implementación (jerarquía de nodos,
-  parámetros, algoritmos de estimación y ley de control), y su publicación como recurso educativo abierto figura
-  como punto 5 del trabajo futuro (sección 10.1).
+  simulación, sin construcción física. El repositorio <em>github.com/Criscarr26/soccerbot-rd</em> contiene el
+  simulador, este informe, el documento de diseño y los diagramas en resolución original, y el simulador queda
+  publicado y accesible de forma permanente. Con ello, el punto de publicar el sistema como recurso educativo
+  abierto, que figuraba en el trabajo futuro, queda cumplido: un centro educativo puede usarlo sin inversión
+  inicial en hardware. Sigue pendiente el porte del controlador al PROTO de Webots y la construcción del
+  prototipo físico.
 </div>
 
 </body>

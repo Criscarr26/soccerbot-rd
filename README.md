@@ -9,6 +9,14 @@
 
 ---
 
+## ▶ Probar el sistema
+
+### **[criscarr26.github.io/soccerbot-rd/simulador](https://criscarr26.github.io/soccerbot-rd/simulador/)**
+
+El simulador corre en el navegador. Sin instalar, sin descargar, sin servidor. De ahí salen todas las cifras de la sección *Protocolo de validación*, y se pueden reproducir.
+
+---
+
 ## Contenido del repositorio
 
 | Recurso | Qué es |
@@ -282,8 +290,9 @@ soccerbot-rd/
 ├── README.md                 ← este documento
 ├── simulador/
 │   └── index.html            simulador del sistema de control
-└── informe/
-    └── Reporte5_...html      informe completo del proyecto
+├── informe/
+│   └── Reporte5_...html      informe completo del proyecto
+└── figs/                     los cinco diagramas del diseño
 ```
 
 **Ejecutar el simulador:** descargar `simulador/index.html` y abrirlo con doble clic. No requiere servidor, dependencias ni conexión.

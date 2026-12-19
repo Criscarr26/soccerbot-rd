@@ -10,21 +10,17 @@ simulation, with no physical construction. The simulator interface and the full 
 The simulator runs in the browser, with nothing to install. Every figure under *Validation* comes from it
 and can be reproduced.
 
-## Tests
-
-The simulator smoke test uses only Node.js built-ins and executes 5,000 fixed simulation steps with a lightweight DOM stub:
-
-```bash
-node tests/simulator-smoke.js
-```
-
-It checks finite robot state, telemetry updates, the approach-mode control, and reset behavior. The browser visualization itself is still best reviewed through the live simulator link above.
-
 | Resource | What it is |
 |---|---|
 | [`simulador/index.html`](simulador/index.html) | Control-system simulator: runs the algorithms described below against a baseline rival team, with an automatic referee |
 | [`informe/`](informe/Reporte5_SoccerBot-RD_Proyecto_Completo.html) | Full project report (open in a browser; print to PDF) |
 | [`figs/`](figs) | The five design diagrams |
+| [`tests/`](tests) | Smoke test of the simulator |
+
+In the simulator you can switch between the curved and the direct approach, show the IR ring, follow the attacker,
+run up to 4x faster and restart the match; the metrics accumulate live. It also implements the choice of role by
+distance to the ball and the referee's lack-of-progress rule. To use it offline, download `simulador/index.html`
+and open it with a double click: it needs no server, dependencies or connection.
 
 ## Problem
 
@@ -59,7 +55,26 @@ the I2C bus.
 
 ![Interconnection](figs/fig2_interconexion.jpg)
 
+The four layers are separated by power rail, not only in the drawing: when an H-bridge reverses a motor, it
+produces peaks of several amperes.
+
 ### Main decisions
+
+| Criterion | ESP32-S3 | Arduino Nano | RP2040 |
+|---|---|---|---|
+| Cores / frequency | 2 × 240 MHz | 1 × 16 MHz | 2 × 133 MHz |
+| SRAM | 512 KB | 2 KB | 264 KB |
+| Native wireless | WiFi + BLE + ESP-NOW | No | WiFi without ESP-NOW |
+| Encoder counting | PCNT in hardware | Interrupts | PIO |
+| Cost | US$8 | US$4 | US$7 |
+
+The ATmega328P of the Nano is ruled out for a measurable reason: sampling 8 receivers at 200 Hz, reading three
+I2C devices, counting two quadrature encoders and closing a PID at 100 Hz does not fit in 16 MHz without missing
+deadlines.
+
+An omnidirectional drive would allow lateral movement, a real advantage when chasing a ball. It is discarded
+because it needs four motors and special wheels (about US$60 more, half of the whole budget) and because it breaks
+R7: the robots of the simulator are differential. The curved approach is the algorithmic compensation.
 
 | Component | Chosen | Discarded | Reason |
 |---|---|---|---|
@@ -91,6 +106,9 @@ the I2C bus.
 
 </details>
 
+The total leaves a 32 % margin below the limit on purpose: it absorbs import costs and the replacement of damaged
+parts, which in school robotics are a recurring expense.
+
 ## Control
 
 ![FreeRTOS tasks](figs/fig4_tareas.jpg)
@@ -112,8 +130,17 @@ fast dynamics and the magnetometer slowly corrects drift.
 
 $$\theta_k = \alpha\left(\theta_{k-1} + \omega_z\,\Delta t\right) + (1-\alpha)\,\theta_{mag}$$
 
+With these values the time constant is about 0.5 s. It is preferred to a Kalman filter because it is cheaper to
+compute and does not need a statistical model of the noise, which in practice is unknown.
+
 **Heading control.** PID with the error wrapped to $[-\pi, \pi]$ and conditional anti-windup: when the
 actuator saturates, integration freezes.
+
+$$u_k = K_p e_k + K_i \sum_{j=0}^{k} e_j \Delta t + K_d \frac{e_k - e_{k-1}}{\Delta t}, \qquad \omega_R = \frac{v^{*} + u}{r}, \quad \omega_L = \frac{v^{*} - u}{r}$$
+
+Without the wrapping, a real error of 10° that crosses the origin would be read as 350° and the robot would turn
+the wrong way. Without anti-windup, a robot blocked against a wall would accumulate a huge integral and turn
+violently when released.
 
 **Curved approach.** Driving straight at the ball is intuitive and wrong: arriving from the wrong side
 pushes it toward your own goal. Far from the ball the robot describes a wide arc; as it gets closer, the
@@ -121,7 +148,49 @@ path converges already aligned with the rival goal.
 
 $$\theta^{*} = \theta_{ball} + \gamma\,\mathrm{sgn}(\theta_{ball})\,e^{-d/d_0}$$
 
-**State machine:** search → approach → align → push, with defend and recover states.
+**State machine:**
+
+```
+SEARCH → APPROACH → ALIGN → PUSH
+   ↑                          │
+   └──── RECOVER ← DEFEND ←───┘
+```
+
+**Motion task.** Design of the 100 Hz loop for the ESP32 (it has not been run on hardware):
+
+```c
+void task_motion(void *arg) {
+    TickType_t last = xTaskGetTickCount();
+    const TickType_t PERIOD = pdMS_TO_TICKS(10);   /* 100 Hz */
+    pid_t pid = pid_init(KP, KI, KD, U_MIN, U_MAX);
+    robot_state_t st;
+    setpoint_t sp;
+
+    for (;;) {
+        xQueuePeek(q_state,    &st, 0);     /* mailbox: latest value */
+        xQueuePeek(q_setpoint, &sp, 0);
+
+        if (st.fault != FAULT_NONE) {       /* safety stop */
+            motors_brake();
+            pid_reset(&pid);
+            vTaskDelayUntil(&last, PERIOD);
+            continue;
+        }
+
+        float e = wrap_pi(sp.heading - st.heading);
+        float u = pid_update(&pid, e, DT); /* anti-windup inside */
+
+        float w_r = (sp.speed + u) / WHEEL_RADIUS;
+        float w_l = (sp.speed - u) / WHEEL_RADIUS;
+
+        motors_set_velocity(w_l, w_r);
+        vTaskDelayUntil(&last, PERIOD);    /* period without drift */
+    }
+}
+```
+
+`vTaskDelayUntil` fixes the period from the previous wake-up and does not accumulate drift; `vTaskDelay` would add
+the computing time of each cycle to the period.
 
 ## Validation
 
@@ -149,6 +218,54 @@ fit. The cause is the contact model, which lets the robot push the ball from any
 instead of only the front plate (limitation L8). A parameter sweep fixed γ at 1.45 and showed that no
 combination brings the error below 9 cm.
 
+The sweep runs automatically over a grid of configurations. That is the concrete return of the digital
+twin: tuning a PID on hardware means physical repetition, motor wear and battery discharge, while the same
+sweep takes minutes in simulation. The control parameters (`KP`, `KI`, `KD`, `GAMMA`, `D0`, `D_NEAR`,
+`ALIGN_TOL`) are variables that can be changed from the browser console to repeat it without editing the file.
+
+## Tests
+
+The simulator smoke test uses only Node.js built-ins and executes 5,000 fixed simulation steps with a lightweight DOM stub:
+
+```bash
+node tests/simulator-smoke.js
+```
+
+It checks finite robot state, telemetry updates, the approach-mode control, and reset behavior. The browser visualization itself is still best reviewed through the live simulator link above.
+
+## Modeling for Webots
+
+Webots (Apache 2.0, ODE physics engine) is the target environment: it simulates collisions and friction, runs
+Python controllers, and is the base of SoccerSim and RoboLiga Virtual, so the model can be placed in a
+competition world that is already validated. The design maps every component to a node:
+
+| Webots node | Qty | Corresponds to |
+|---|---|---|
+| `Solid` + `Physics` | 1 | Chassis, 0.85 kg |
+| `HingeJoint` + `RotationalMotor` | 2 | N20 motors |
+| `PositionSensor` | 2 | Encoders |
+| `DistanceSensor` (infra-red) | 8 | TSSP58038 ring, 5 % noise |
+| `DistanceSensor` (laser) | 4 | VL53L0X, 0.03–2.0 m |
+| `Compass` + `InertialUnit` | 1 each | QMC5883L + MPU-6050 |
+| `Emitter` / `Receiver` | 1 each | ESP-NOW link |
+| `GPS` | 1 | **Debugging only: disabled in competition** |
+
+Webots can give the exact position of the robot, which the real hardware does not know. A strategy that used it
+would work in simulation and fail on the physical robot, so the simulated robot must accept the same limits of
+observation as the hardware.
+
+## Component layout
+
+![Layout](figs/fig5_layout.jpg)
+
+- **Battery at the back and low.** It is the heaviest component; it moves the center of gravity back and makes
+  the robot less likely to tip over when it accelerates.
+- **IMU on a central mast.** At the same distance from both motors, it reduces the magnetic disturbance.
+- **Drive axle through the geometric center.** Turning in place does not move the center of rotation, so the ideal
+  kinematic model matches the real behavior.
+
+The IR ring is rotated 22.5° from the cardinal axes so that it does not compete for space with the ToF sensors.
+
 ## Known limitations
 
 | # | Limitation | Mitigation |
@@ -174,6 +291,7 @@ predict physical behavior exactly.
 - Michel, O. (2004). Webots: Professional mobile robot simulation. *International Journal of Advanced Robotic Systems, 1*(1), 39–42. https://doi.org/10.5772/5618
 - RoboCupJunior Soccer Technical Committee. (2022). *RoboCupJunior Soccer Rules*. https://junior.robocup.org/
 - Vishay Semiconductors. (2021). *TSSP58038* [Data sheet]. https://www.vishay.com/
+- RoboLiga Virtual. (2026). *Latin American championship of Sumo, Robot Soccer and Rescue*. https://virtual.roboliga.ar/
 
 ## License
 

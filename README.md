@@ -10,6 +10,16 @@ simulation, with no physical construction. The simulator interface and the full 
 The simulator runs in the browser, with nothing to install. Every figure under *Validation* comes from it
 and can be reproduced.
 
+## Tests
+
+The simulator smoke test uses only Node.js built-ins and executes 5,000 fixed simulation steps with a lightweight DOM stub:
+
+```bash
+node tests/simulator-smoke.js
+```
+
+It checks finite robot state, telemetry updates, the approach-mode control, and reset behavior. The browser visualization itself is still best reviewed through the live simulator link above.
+
 | Resource | What it is |
 |---|---|
 | [`simulador/index.html`](simulador/index.html) | Control-system simulator: runs the algorithms described below against a baseline rival team, with an automatic referee |

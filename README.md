@@ -3,7 +3,9 @@
 **Design of a low-cost RoboCupJunior soccer robot, with its control system validated in simulation**
 
 *Intelligent Robotics* course project, ITLA (2026). Author: Cristian Carrera. Scope: design and
-simulation, with no physical construction. The simulator interface and the full report are in Spanish.
+simulation, with no physical construction. The simulator interface is in English (translated on 2026-12-21;
+its code keeps the Spanish state and role names of the design report and shows them in English on screen). The
+full report is the original course deliverable and is in Spanish.
 
 ### Try it: [criscarr26.github.io/soccerbot-rd/simulador](https://criscarr26.github.io/soccerbot-rd/simulador/)
 

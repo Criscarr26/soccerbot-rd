@@ -51,11 +51,11 @@ assert.ok(result.allFinite, "Robot state must stay finite during the smoke run."
 
 const play = elements.get("bPlay");
 play.onclick({ target: play });
-assert.equal(play.textContent, "Reanudar");
+assert.equal(play.textContent, "Resume");
 
 const approach = elements.get("bApp");
 approach.onclick({ target: approach });
-assert.equal(approach.textContent, "Aproximación: DIRECTA");
+assert.equal(approach.textContent, "Approach: DIRECT");
 
 elements.get("bReset").onclick();
 assert.equal(vm.runInContext("cycles", context), 0);
